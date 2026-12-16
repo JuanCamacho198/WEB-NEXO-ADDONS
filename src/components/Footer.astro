@@ -1,4 +1,5 @@
 ---
+import Brand from '@/components/Brand.astro';
 import { getLocaleFromUrl, t } from '@/i18n';
 
 const locale = getLocaleFromUrl(Astro.url);
@@ -15,8 +16,8 @@ const reportHref = `${GITHUB_URL}/issues/new?title=${encodeURIComponent('[addon]
   <div class="mx-auto max-w-6xl px-4 py-10">
     <div class="grid gap-8 md:grid-cols-[1.5fr_1fr_1fr_1fr]">
       <div>
-        <p class="font-serif text-lg font-bold text-text-primary">
-          <span class="text-accent">{t(locale, 'brand.name')}</span> Addons
+        <p class="text-lg">
+          <Brand locale={locale} />
         </p>
         <p class="mt-2 max-w-xs text-sm text-text-secondary">{t(locale, 'home.footerTagline')}</p>
       </div>

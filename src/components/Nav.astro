@@ -1,4 +1,5 @@
 ---
+import Brand from '@/components/Brand.astro';
 import { getLocaleFromUrl, t, type UiLocale } from '@/i18n';
 
 const locale: UiLocale = getLocaleFromUrl(Astro.url);
@@ -66,21 +67,10 @@ const menuItem = `relative flex min-h-14 items-center px-4 whitespace-nowrap dec
     <a
       href={brandHref}
       aria-current={isHome ? 'page' : undefined}
-      class={`flex h-11 items-center gap-2.5 rounded-sm whitespace-nowrap focus-visible:outline-offset-4 ${focusRing}`}
+      class={`group/brand flex h-11 items-center rounded-sm text-[1.375rem] focus-visible:outline-offset-4 ${focusRing}`}
     >
-      <img src="/favicon.svg" alt="" width="21" height="32" class="h-8 w-auto" />
-      <span
-        class:list={[
-          'relative flex h-11 items-center font-serif text-xl font-bold text-text-primary',
-          isHome && ribbonInBar,
-        ]}
-      >
-        <span>
-          <span class="text-accent">{t(locale, 'brand.name')}</span>
-          {` ${t(locale, 'brand.addons')}`}
-          <span class="sr-only">{`, ${t(locale, 'nav.home')}`}</span>
-        </span>
-      </span>
+      <Brand locale={locale} />
+      <span class="sr-only">{t(locale, 'nav.home')}</span>
     </a>
     <a
       href={catalogHref}

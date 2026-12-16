@@ -1,0 +1,32 @@
+---
+import { t, type UiLocale } from '@/i18n';
+
+export interface Props {
+  locale: UiLocale;
+}
+
+const { locale } = Astro.props;
+
+const name = t(locale, 'brand.name');
+const addons = t(locale, 'brand.addons');
+---
+
+{/* NEXO's logo is a bookmark with an N, so here the bookmark is the N of the
+    name. Sized in em: the parent sets the font size. A parent link marked
+    `group/brand` gets the hover. */}
+<span class="font-serif leading-none font-bold whitespace-nowrap text-text-primary">
+  <span class="sr-only">{`${name} ${addons}`}</span>
+  <span aria-hidden="true">
+    <span class="relative mr-[0.07em] inline-block px-[0.09em] text-accent-ink forced-color-adjust-none">
+      <svg
+        viewBox="0 0 20 30"
+        preserveAspectRatio="none"
+        class="absolute inset-x-0 -top-[0.1em] h-[1.4em] w-full fill-accent transition-colors group-hover/brand:fill-accent-soft"
+      >
+        <path d="M1.5 0h17A1.5 1.5 0 0 1 20 1.5V30l-10-5-10 5V1.5A1.5 1.5 0 0 1 1.5 0z"></path>
+      </svg>
+      <span class="relative">{name[0]}</span>
+    </span>
+    {`${name.slice(1)} ${addons}`}
+  </span>
+</span>
