@@ -217,7 +217,7 @@ export const messagesEn = {
   'docs.field.name': 'The addon’s visible name.',
   'docs.field.version': 'The addon’s version. By convention, SemVer: `1.0.0`.',
   'docs.field.catalogs':
-    'The book catalogs it provides. Each one is an object with `type`, `id` and `name`, all three required. Addons in the directory use `book-catalog` as the `type`.',
+    'The book catalogs it provides. Each one is an object with `type`, `id` and `name`, all three required. Addons included in NEXO use `book-catalog` as the `type`.',
   'docs.field.resources':
     'What the addon offers. Those in the directory use `search` for search and `book-details` for full details.',
   'docs.field.searchUrl':

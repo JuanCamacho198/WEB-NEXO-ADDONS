@@ -222,7 +222,7 @@ export const messagesEs: Record<UiKey, string> = {
   'docs.field.name': 'Nombre visible del addon.',
   'docs.field.version': 'Versión del addon. Por convención, SemVer: `1.0.0`.',
   'docs.field.catalogs':
-    'Los catálogos de libros que aporta. Cada uno es un objeto con `type`, `id` y `name`, los tres obligatorios. Los addons del directorio usan `book-catalog` como `type`.',
+    'Los catálogos de libros que aporta. Cada uno es un objeto con `type`, `id` y `name`, los tres obligatorios. Los addons incluidos en NEXO usan `book-catalog` como `type`.',
   'docs.field.resources':
     'Lo que ofrece el addon. Los del directorio usan `search` para la búsqueda y `book-details` para la ficha completa.',
   'docs.field.searchUrl':

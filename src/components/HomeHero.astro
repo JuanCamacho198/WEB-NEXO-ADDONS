@@ -124,7 +124,7 @@ const linkFocus =
         <p id="hero-working" class="mb-4 text-sm font-semibold text-text-primary">
           {t(locale, 'home.shelfWorking')}
         </p>
-        <ul aria-labelledby="hero-working" class="grid grid-cols-2">
+        <ul aria-labelledby="hero-working" class="grid grid-cols-2 gap-y-8">
           {working.map((addon, i) => (
             <li class="min-w-0">
               <a href={addonDetailHref(locale, addon.id)} class={`group block ${linkFocus}`}>
@@ -187,7 +187,7 @@ const linkFocus =
                 <span
                   class:list={[
                     'relative block h-2.5 border-t border-accent-soft/40 bg-accent-ink',
-                    i === working.length - 1 &&
+                    (i % 2 === 1 || i === working.length - 1) &&
                       'after:absolute after:-z-10 after:-top-px after:left-full after:h-2.5 after:w-screen after:border-t after:border-accent-soft/40 after:bg-accent-ink',
                   ]}
                   aria-hidden="true"
