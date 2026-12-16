@@ -1,0 +1,97 @@
+---
+import { ADDONS, addonDetailHref, catalogHref, type AddonCategory } from '@/data/addons';
+import { t, type UiLocale } from '@/i18n';
+
+export interface Props {
+  locale: UiLocale;
+}
+
+const { locale } = Astro.props;
+
+const ADDONS_PER_CATEGORY = 3;
+
+const inOrderOfAppearance = [...new Set(ADDONS.map((a) => a.category))];
+const groups = inOrderOfAppearance.map((category) => ({
+  category,
+  label: t(locale, `catalog.cat.${category}`),
+  working: ADDONS.filter((a) => a.category === category && a.availability !== 'planned'),
+  planned: ADDONS.filter((a) => a.category === category && a.availability === 'planned'),
+}));
+
+// The catalog only offers a filter for categories with a working addon, so the
+// rest are plain text: a link would open an empty result.
+const available = groups
+  .filter((g) => g.working.length > 0)
+  .sort((a, b) => b.working.length - a.working.length);
+const upcoming = groups.filter((g) => g.working.length === 0);
+
+const filteredHref = (category: AddonCategory) => `${catalogHref(locale)}?cat=${category}`;
+const countLabel = (n: number) =>
+  n === 1 ? t(locale, 'catalog.countOne') : t(locale, 'catalog.count', { n });
+const names = new Intl.ListFormat(locale, { type: 'conjunction' });
+const nameList = (addons: typeof ADDONS) => {
+  const shown = addons.slice(0, ADDONS_PER_CATEGORY).map((a) => a.name);
+  const rest = addons.length - shown.length;
+  return names.format(rest > 0 ? [...shown, t(locale, 'home.moreAddons', { n: rest })] : shown);
+};
+
+const link =
+  'rounded-sm underline decoration-text-muted underline-offset-4 outline-accent transition-colors hover:text-accent hover:decoration-accent focus-visible:outline-2 focus-visible:outline-offset-4 active:text-accent-soft';
+const row = 'grid gap-x-8 gap-y-5 md:grid-cols-[5fr_7fr] lg:gap-x-16';
+---
+
+<section aria-labelledby="home-categories" class="mx-auto max-w-6xl px-4 pt-20 lg:pt-28">
+  <h2
+    id="home-categories"
+    class="font-serif text-4xl leading-tight font-bold tracking-tight text-balance text-text-primary lg:text-5xl"
+  >
+    {t(locale, 'home.categoriesTitle')}
+  </h2>
+
+  <ul class="mt-8 lg:mt-12">
+    {available.map((g) => (
+      <li class={`${row} border-t border-border-subtle py-7 lg:py-9`}>
+        <div>
+          <h3 class="font-serif text-2xl leading-tight font-bold tracking-tight text-text-primary lg:text-3xl">
+            <a
+              href={filteredHref(g.category)}
+              class={`inline-flex min-h-11 items-center decoration-2 ${link}`}
+            >
+              {g.label}
+            </a>
+          </h3>
+          <p class="text-sm text-text-secondary">{countLabel(g.working.length)}</p>
+        </div>
+        <ul class="flex flex-col gap-5">
+          {g.working.slice(0, ADDONS_PER_CATEGORY).map((addon) => (
+            <li>
+              <a
+                href={addonDetailHref(locale, addon.id)}
+                class={`inline-flex min-h-11 items-center font-semibold text-text-primary ${link}`}
+              >
+                {addon.name}
+              </a>
+              <p class="max-w-prose leading-relaxed text-text-secondary">
+                {addon.description[locale]}
+              </p>
+            </li>
+          ))}
+        </ul>
+      </li>
+    ))}
+  </ul>
+
+  {upcoming.length > 0 && (
+    <div class={`${row} border-t border-dashed border-text-muted/60 pt-7 lg:pt-9`}>
+      <h3 class="text-base text-text-muted">{t(locale, 'home.categoriesPlanned')}</h3>
+      <dl class="grid gap-x-4 gap-y-5 sm:grid-cols-3 lg:gap-x-8">
+        {upcoming.map((g) => (
+          <div>
+            <dt class="text-base text-text-secondary">{g.label}</dt>
+            <dd class="mt-1 text-sm text-text-muted">{nameList(g.planned)}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  )}
+</section>

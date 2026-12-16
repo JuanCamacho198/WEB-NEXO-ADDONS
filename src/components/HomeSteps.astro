@@ -1,0 +1,78 @@
+---
+import { ADDONS, catalogHref } from '@/data/addons';
+import { t, type UiLocale } from '@/i18n';
+
+export interface Props {
+  locale: UiLocale;
+}
+
+const { locale } = Astro.props;
+
+const RELEASES_URL = 'https://github.com/JuanCamacho198/NEXO/releases';
+
+const hasCommunityAddons = ADDONS.some((a) => a.availability === 'community');
+
+const steps = [
+  {
+    title: t(locale, 'home.step1Title'),
+    sub: t(locale, 'home.step1Sub'),
+    spine: 'bg-accent',
+    action: { href: RELEASES_URL, label: t(locale, 'home.downloadCta'), primary: true },
+  },
+  {
+    title: t(locale, 'home.step2Title'),
+    sub: t(locale, 'home.step2Sub'),
+    spine: 'bg-text-primary',
+    action: { href: catalogHref(locale), label: t(locale, 'home.catalogCta'), primary: false },
+  },
+  {
+    title: t(locale, 'home.step3Title'),
+    sub: hasCommunityAddons
+      ? `${t(locale, 'home.step3Sub')} ${t(locale, 'home.step3Community')}`
+      : t(locale, 'home.step3Sub'),
+    spine: 'bg-accent-soft',
+  },
+];
+---
+
+<section aria-labelledby="home-steps" class="mx-auto max-w-6xl px-4 py-20 lg:py-28">
+  <h2
+    id="home-steps"
+    class="font-serif text-4xl leading-tight font-bold tracking-tight text-balance text-text-primary lg:text-5xl"
+  >
+    {t(locale, 'home.stepsTitle')}
+  </h2>
+  <ol class="mt-10 grid gap-10 lg:mt-14 lg:grid-cols-3 lg:gap-12">
+    {steps.map((step, i) => (
+      <li class="flex min-h-36 gap-5 lg:min-h-64">
+        <span
+          class={`flex w-12 shrink-0 flex-col items-center rounded-sm py-3 text-accent-ink ${step.spine}`}
+          aria-hidden="true"
+        >
+          <span class="h-[7px] w-full border-y-2 border-accent-ink" />
+          <span class="mt-4 font-serif text-3xl leading-none font-bold">{i + 1}</span>
+          <span class="mt-auto h-0.5 w-full bg-accent-ink" />
+        </span>
+        <div class="flex min-w-0 flex-col items-start py-1">
+          <h3 class="font-serif text-2xl leading-tight font-bold tracking-tight text-text-primary">
+            {step.title}
+          </h3>
+          <p class="mt-3 max-w-prose leading-relaxed text-text-secondary">{step.sub}</p>
+          {step.action && (
+            <a
+              href={step.action.href}
+              class:list={[
+                'mt-5 inline-flex min-h-12 items-center rounded-lg text-base outline-accent transition focus-visible:outline-2 focus-visible:outline-offset-4 lg:mt-auto',
+                step.action.primary
+                  ? 'justify-center bg-accent px-7 font-semibold text-accent-ink hover:bg-accent-soft active:translate-y-px active:bg-accent'
+                  : 'text-text-secondary underline decoration-text-muted underline-offset-4 hover:text-text-primary hover:decoration-accent active:text-accent',
+              ]}
+            >
+              {step.action.label}
+            </a>
+          )}
+        </div>
+      </li>
+    ))}
+  </ol>
+</section>

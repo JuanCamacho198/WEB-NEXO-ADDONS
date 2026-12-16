@@ -1,0 +1,62 @@
+---
+import { ADDONS } from '@/data/addons';
+import { t, type UiLocale } from '@/i18n';
+
+export interface Props {
+  locale: UiLocale;
+}
+
+const { locale } = Astro.props;
+
+const submitHref = locale === 'es' ? '/enviar' : '/en/submit';
+const docsHref = locale === 'es' ? '/docs' : '/en/docs';
+
+// The shortest real manifest, so the example stays compact as addons are added.
+const example = ADDONS.filter((a) => a.availability !== 'planned')
+  .map(({ id, name, version, catalogs, resources }) => ({
+    name,
+    json: JSON.stringify({ id, name, version, catalogs, resources }, null, 2),
+  }))
+  .sort((a, b) => a.json.length - b.json.length)[0];
+---
+
+<section
+  aria-labelledby="home-publish"
+  class="border-t border-accent-soft/40 bg-accent-ink py-16 lg:py-20"
+>
+  <div class="mx-auto grid max-w-6xl gap-10 px-4 lg:grid-cols-[7fr_5fr] lg:items-center lg:gap-16">
+    <div>
+      <h2
+        id="home-publish"
+        class="font-serif text-4xl leading-tight font-bold tracking-tight text-balance text-text-primary lg:text-5xl"
+      >
+        {t(locale, 'home.publishTitle')}
+      </h2>
+      <p class="mt-5 max-w-lg text-base leading-relaxed text-text-primary/85 lg:text-lg">
+        {t(locale, 'home.publishSub')}
+      </p>
+      <div class="mt-8 flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-6">
+        <a
+          href={submitHref}
+          class="inline-flex min-h-12 items-center justify-center rounded-lg border border-accent-soft px-7 text-base font-semibold whitespace-nowrap text-accent-soft outline-accent transition hover:bg-accent-soft hover:text-accent-ink focus-visible:outline-2 focus-visible:outline-offset-4 active:translate-y-px"
+        >
+          {t(locale, 'home.submitCta')}
+        </a>
+        <a
+          href={docsHref}
+          class="inline-flex min-h-12 items-center justify-center rounded-lg text-base text-text-primary/85 underline decoration-text-muted underline-offset-4 outline-accent transition hover:text-text-primary hover:decoration-accent focus-visible:outline-2 active:text-accent"
+        >
+          {t(locale, 'submit.docsCta')}
+        </a>
+      </div>
+    </div>
+    {example && (
+      <figure class="min-w-0">
+        <figcaption class="mb-3 text-sm text-text-primary/85">
+          {t(locale, 'home.publishExample', { name: example.name })}
+        </figcaption>
+        <pre class="rounded-lg bg-surface-0 p-5 font-mono text-[0.8125rem] leading-relaxed break-words whitespace-pre-wrap text-text-secondary">{example.json}</pre>
+      </figure>
+    )}
+  </div>
+</section>
