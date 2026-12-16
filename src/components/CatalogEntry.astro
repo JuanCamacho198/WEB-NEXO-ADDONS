@@ -1,6 +1,7 @@
 ---
 import AddonIcon from '@/components/AddonIcon.astro';
-import { addonDetailHref, type AddonCategory, type AddonSeed } from '@/data/addons';
+import { spines } from '@/components/spines';
+import { addonDetailHref, type AddonSeed } from '@/data/addons';
 import { t, type UiLocale } from '@/i18n';
 
 export interface Props {
@@ -12,15 +13,6 @@ const { addon, locale } = Astro.props;
 
 const planned = addon.availability === 'planned';
 
-// Same category, same spine color, so a category can be followed down the list.
-const spines: Record<AddonCategory, { spine: string; band: string }> = {
-  'dominio-publico': { spine: 'bg-accent text-accent-ink', band: 'border-accent-ink' },
-  bibliotecas: { spine: 'bg-text-primary text-accent-ink', band: 'border-accent-ink' },
-  audiolibros: { spine: 'bg-accent-soft text-accent-ink', band: 'border-accent-ink' },
-  wikis: { spine: 'bg-accent-ink text-accent-soft', band: 'border-accent-soft' },
-  prensa: { spine: 'bg-border-subtle text-text-primary', band: 'border-text-muted' },
-  independientes: { spine: 'bg-text-muted text-surface-0', band: 'border-surface-0' },
-};
 const { spine, band } = spines[addon.category];
 
 const category = t(locale, `catalog.cat.${addon.category}`);

@@ -1,8 +1,11 @@
 ---
-import type { AddonAvailability, AddonSeed } from '@/data/addons';
-import { catalogHref } from '@/data/addons';
-import { t, type UiLocale } from '@/i18n';
 import AddonIcon from '@/components/AddonIcon.astro';
+import CatalogEntry from '@/components/CatalogEntry.astro';
+import DetailInstall from '@/components/DetailInstall.astro';
+import { spines } from '@/components/spines';
+import { ADDONS, catalogHref, type AddonSeed } from '@/data/addons';
+import { t, type UiLocale } from '@/i18n';
+import type { UiKey } from '@/i18n/ui.en';
 
 export interface Props {
   addon: AddonSeed;
@@ -11,34 +14,70 @@ export interface Props {
 
 const { addon, locale } = Astro.props;
 
-// Status copy is derived from the data model — never hardcoded. `builtin` really
-// ships with the app, `community` is installable by URL, and `planned` has no
-// working catalog yet, so it gets no install affordance at all.
-const availabilityTag: Record<AddonAvailability, string> = {
-  builtin: t(locale, 'catalog.tagIncluded'),
-  community: t(locale, 'catalog.tagCommunity'),
-  planned: t(locale, 'catalog.tagPlanned'),
-};
-const statusTag = availabilityTag[addon.availability];
-const isBuiltin = addon.availability === 'builtin';
-const isPlanned = addon.availability === 'planned';
-// Only a community addon with a manifest URL is installable: builtin ships with
-// the app and planned is not ready.
-const installUrl = addon.availability === 'community' ? addon.installUrl : null;
-const showsInstallSteps = isBuiltin || installUrl !== null;
-
-const homeHref = locale === 'es' ? '/' : '/en/';
-const docsHref = locale === 'es' ? '/docs' : '/en/docs';
 const GITHUB_URL = 'https://github.com/JuanCamacho198/NEXO';
+const RELEASES_URL = `${GITHUB_URL}/releases`;
+const OTHER_ADDONS = 3;
+
+const docsHref = locale === 'es' ? '/docs' : '/en/docs';
 const reportHref = `${GITHUB_URL}/issues/new?title=${encodeURIComponent(`[addon:${addon.id}] Problema en ${addon.name} ${addon.version}`)}&body=${encodeURIComponent(`Addon: ${addon.name} (${addon.id}) ${addon.version}\nPágina: ${Astro.site}catalogo/${addon.id}\n\nDescribe el problema:`)}`;
 
-const days = Math.max(0, Math.round((Date.now() - new Date(addon.updatedAt).getTime()) / 86400000));
-const ago = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' }).format(-days, 'day');
+const planned = addon.availability === 'planned';
+const builtin = addon.availability === 'builtin';
+const installUrl = addon.availability === 'community' ? addon.installUrl : null;
 
-const langLabel =
-  addon.languages.length > 1 || addon.languages.includes('multi')
-    ? t(locale, 'catalog.langMulti')
-    : t(locale, addon.languages[0] === 'es' ? 'catalog.langEs' : 'catalog.langEn');
+const { spine, band } = spines[addon.category];
+
+const langLabels = {
+  es: t(locale, 'catalog.filter.langEs'),
+  en: t(locale, 'catalog.filter.langEn'),
+  multi: t(locale, 'catalog.filter.langMulti'),
+};
+// English capitalizes language names wherever they appear; Spanish does not.
+const languages = new Intl.ListFormat(locale, { type: 'conjunction' }).format(
+  addon.languages.map((l, i) =>
+    i > 0 && locale === 'es' ? langLabels[l].toLowerCase() : langLabels[l],
+  ),
+);
+
+// The data holds the license in Spanish only. Anything else, such as an SPDX
+// name, is shown as written.
+const licenseKeys: Record<string, UiKey> = {
+  'Dominio público': 'detail.licensePublicDomain',
+  'Dominio público (CA)': 'detail.licensePublicDomainCa',
+  'Mixta abierta': 'detail.licenseMixedOpen',
+};
+const licenseKey = licenseKeys[addon.license];
+
+const catalogNames = addon.catalogs.map((c) => c.name).filter((name) => name !== addon.name);
+
+const updatedOn = new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeZone: 'UTC' }).format(
+  new Date(addon.updatedAt),
+);
+
+// `search` is left out on purpose: the manifest can declare it for a source
+// that cannot be searched by title. The description says what the reader gets.
+const facts = [
+  {
+    label: t(locale, 'catalog.filter.categories'),
+    value: t(locale, `catalog.cat.${addon.category}`),
+  },
+  { label: t(locale, 'catalog.filter.languages'), value: languages },
+  ...(catalogNames.length > 0
+    ? [{ label: t(locale, 'detail.includes'), value: catalogNames.join(', ') }]
+    : []),
+  ...(!planned && addon.resources.includes('book-details')
+    ? [{ label: t(locale, 'catalog.filter.caps'), value: t(locale, 'catalog.filter.capDetails') }]
+    : []),
+  {
+    label: t(locale, 'detail.license'),
+    value: licenseKey ? t(locale, licenseKey) : addon.license,
+  },
+  { label: t(locale, 'catalog.filter.updated'), value: updatedOn },
+];
+
+const others = ADDONS.filter((a) => a.availability !== 'planned' && a.id !== addon.id)
+  .sort((a, b) => Number(b.category === addon.category) - Number(a.category === addon.category))
+  .slice(0, OTHER_ADDONS);
 
 const manifestJson = JSON.stringify(
   {
@@ -51,194 +90,177 @@ const manifestJson = JSON.stringify(
   null,
   2,
 );
+
+const heading =
+  'font-serif text-2xl leading-tight font-bold tracking-tight text-text-primary lg:text-3xl';
+const row = 'grid gap-x-8 gap-y-5 md:grid-cols-2 lg:gap-x-16';
+const quietLink =
+  'inline-flex min-h-11 items-center rounded-sm text-text-secondary underline decoration-text-muted underline-offset-4 outline-accent transition-colors hover:text-text-primary hover:decoration-accent focus-visible:outline-2 focus-visible:outline-offset-2 active:text-accent';
 ---
 
-<div class="mx-auto flex max-w-6xl flex-col gap-8 px-4 py-12" data-detail-root>
-  <nav
-    aria-label={t(locale, 'detail.breadcrumbAria')}
-    class="flex items-center gap-2 text-sm text-text-muted"
-  >
-    <a href={homeHref} class="transition hover:text-accent">
-      {t(locale, 'detail.breadcrumbHome')}
-    </a>
-    <span aria-hidden="true">/</span>
-    <a href={catalogHref(locale)} class="transition hover:text-accent">
-      {t(locale, 'detail.breadcrumbCatalog')}
-    </a>
-    <span aria-hidden="true">/</span>
-    <span class="text-text-secondary">{addon.name}</span>
+<div class="mx-auto max-w-6xl px-4 pt-4 pb-20 md:pt-6 lg:pb-28">
+  <nav aria-label={t(locale, 'detail.breadcrumbAria')}>
+    <ol class="flex flex-wrap items-center gap-x-2 text-sm text-text-muted">
+      <li>
+        <a href={catalogHref(locale)} class={quietLink}>
+          {t(locale, 'detail.breadcrumbCatalog')}
+        </a>
+      </li>
+      <li class="flex items-center gap-x-2">
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">{addon.name}</span>
+      </li>
+    </ol>
   </nav>
 
-  <header class="flex flex-col gap-6 sm:flex-row sm:items-start">
-    <span class="flex h-20 w-20 shrink-0 items-center justify-center rounded-2xl bg-accent-soft/15 text-accent">
-      <AddonIcon icon={addon.icon} class="h-10 w-10" />
-    </span>
-    <div class="flex min-w-0 flex-1 flex-col gap-3">
-      <div class="flex flex-wrap items-center gap-3">
-        <h1 class="font-serif text-3xl font-bold text-text-primary">{addon.name}</h1>
-        <span
-          class={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium ${
-            isPlanned ? 'bg-surface-2 text-text-muted' : 'bg-accent/15 text-accent'
-          }`}
-        >
-          {isBuiltin && (
-            <svg
-              class="h-3 w-3"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="3"
-              aria-hidden="true"
-            >
-              <path d="M4 12.5l5 5L20 6.5"></path>
-            </svg>
-          )}
-          {isPlanned && (
-            <svg
-              class="h-3 w-3"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              aria-hidden="true"
-            >
-              <circle cx="12" cy="12" r="9"></circle>
-              <path d="M12 7v5l3 2"></path>
-            </svg>
-          )}
-          {statusTag}
-        </span>
-      </div>
-      <ul class="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-text-muted">
-        <li>{addon.author}</li>
-        <li>{addon.license}</li>
-        <li>{langLabel}</li>
-        <li>{t(locale, 'detail.updatedAgo', { x: ago })}</li>
-        <li>v{addon.version}</li>
-      </ul>
-      <p class="max-w-2xl text-text-secondary">{addon.description[locale]}</p>
-    </div>
-    <div class="flex shrink-0 flex-col gap-2 sm:items-end">
-      {installUrl ? (
-        <>
-          <button
-            data-copy={installUrl}
-            class="inline-flex items-center gap-2 rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-accent-ink transition hover:brightness-110"
-          >
-            {t(locale, 'detail.copyUrl')}
-          </button>
-          <span data-copied hidden class="text-xs text-emerald-400">
-            {t(locale, 'detail.copied')}
-          </span>
-        </>
-      ) : isBuiltin ? (
-        <span class="inline-flex items-center gap-2 rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-5 py-2.5 text-sm font-medium text-emerald-400">
-          {t(locale, 'detail.includedTitle')}
-        </span>
-      ) : (
-        <span class="inline-flex items-center gap-2 rounded-lg border border-border-subtle bg-surface-2 px-5 py-2.5 text-sm font-medium text-text-muted">
-          {t(locale, 'catalog.tagPlanned')}
-        </span>
-      )}
-    </div>
-  </header>
+  <div class="mt-4 grid grid-cols-[3rem_minmax(0,1fr)] gap-x-5 md:mt-6 md:grid-rows-[auto_1fr] md:grid-cols-[5rem_minmax(0,1fr)] md:gap-x-10 lg:grid-cols-[6rem_minmax(0,1fr)_18rem] lg:gap-x-12">
+    {planned ? (
+      <span
+        class="flex justify-center rounded-sm border border-dashed border-text-muted pt-9 text-text-muted md:row-span-2 md:pt-12"
+        aria-hidden="true"
+      >
+        <AddonIcon icon={addon.icon} class="h-6 w-6 md:h-10 md:w-10" />
+      </span>
+    ) : (
+      <span
+        class={`flex flex-col items-center rounded-sm py-2.5 md:row-span-2 md:py-4 ${spine}`}
+        aria-hidden="true"
+      >
+        <span class={`h-[7px] w-full border-y-2 md:h-2.5 ${band}`} />
+        <AddonIcon icon={addon.icon} class="mt-4 h-6 w-6 md:mt-7 md:h-10 md:w-10" />
+        <span class={`mt-auto w-full border-t-2 ${band}`} />
+      </span>
+    )}
 
-  <div class="grid grid-cols-1 gap-4 lg:grid-cols-3">
-    <div class="flex flex-col gap-4 lg:col-span-2">
-      <section class="rounded-xl border border-border-subtle bg-surface-1 p-5">
-        <h2 class="mb-3 font-sans text-sm font-semibold uppercase tracking-wide text-text-muted">
-          {t(locale, 'detail.sourcesTitle')}
-        </h2>
-        <ul class="flex flex-col gap-2">
-          {addon.catalogs.map((c) => (
-            <li class="flex items-center gap-3 rounded-lg bg-surface-2 px-4 py-3">
-              <span class="rounded-full bg-accent/15 px-2.5 py-0.5 text-xs font-medium text-accent">
-                {c.type}
-              </span>
-              <span class="font-mono text-sm text-text-primary">{c.id}</span>
-              <span class="truncate text-sm text-text-secondary">{c.name}</span>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      <section class="rounded-xl border border-border-subtle bg-surface-1 p-5">
-        <h2 class="mb-3 font-sans text-sm font-semibold uppercase tracking-wide text-text-muted">
-          {t(locale, 'detail.manifestTitle')}
-        </h2>
-        <pre class="overflow-x-auto rounded-lg bg-surface-0 p-4 font-mono text-xs leading-relaxed text-text-secondary">{manifestJson}</pre>
-        <a
-          href={docsHref}
-          class="mt-3 inline-block text-sm text-accent transition hover:brightness-110"
-        >
-          {t(locale, 'detail.viewSchema')}
-        </a>
-      </section>
-
-      <p class="text-sm text-text-muted">
-        <a href={reportHref} class="transition hover:text-accent">
-          {t(locale, 'detail.report')}
-        </a>
-      </p>
-    </div>
-
-    <aside class="h-fit rounded-xl border border-border-subtle bg-surface-1 p-5 lg:sticky lg:top-4">
-      <h2 class="mb-3 font-sans text-sm font-semibold uppercase tracking-wide text-text-muted">
-        {t(locale, 'detail.installTitle')}
-      </h2>
-      {installUrl ? (
-        <button
-          data-copy={installUrl}
-          class="mb-4 w-full rounded-lg bg-accent px-4 py-2.5 text-sm font-semibold text-accent-ink transition hover:brightness-110"
-        >
-          {t(locale, 'detail.copyUrl')}
-        </button>
-      ) : isBuiltin ? (
-        <p class="mb-4 rounded-lg bg-emerald-500/10 px-4 py-3 text-sm text-emerald-400">
-          {t(locale, 'detail.includedSub')}
+    <header class="py-2 md:py-4">
+      <h1 class="font-serif text-4xl leading-none font-bold tracking-tight text-balance text-text-primary sm:text-5xl lg:text-6xl">
+        {addon.name}
+      </h1>
+      {addon.author !== addon.name && (
+        <p class="mt-3 text-base text-text-muted">
+          {t(locale, 'catalog.author', { author: addon.author })}
         </p>
-      ) : (
+      )}
+      <p class="mt-5 max-w-prose text-lg leading-relaxed text-pretty text-text-primary lg:text-xl lg:leading-relaxed">
+        {addon.description[locale]}
+      </p>
+    </header>
+
+    <section
+      aria-labelledby="detail-use"
+      class:list={[
+        'col-span-2 mt-8 border-t pt-6 md:col-span-1 md:col-start-2 md:mt-4 md:pb-4',
+        planned ? 'border-dashed border-text-muted/60' : 'border-border-subtle',
+      ]}
+    >
+      <h2 id="detail-use" class={heading}>
+        {t(
+          locale,
+          builtin
+            ? 'detail.builtinTitle'
+            : installUrl
+              ? 'detail.communityTitle'
+              : 'detail.plannedTitle',
+        )}
+      </h2>
+      <p class="mt-3 max-w-prose leading-relaxed text-pretty text-text-secondary">
+        {t(
+          locale,
+          builtin ? 'detail.builtinSub' : installUrl ? 'detail.communitySub' : 'detail.plannedSub',
+        )}
+      </p>
+      {builtin && (
         <>
-          <p class="mb-2 rounded-lg bg-surface-2 px-4 py-3 text-sm font-medium text-text-secondary">
-            {t(locale, 'catalog.tagPlanned')}
+          <a
+            href={RELEASES_URL}
+            class="mt-6 inline-flex min-h-12 items-center justify-center rounded-lg bg-accent px-7 text-base font-semibold text-accent-ink outline-accent transition hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-offset-4 active:translate-y-px active:bg-accent max-sm:w-full"
+          >
+            {t(locale, 'home.downloadCta')}
+          </a>
+          <p class="mt-4 max-w-prose text-sm leading-relaxed text-text-muted">
+            {t(locale, 'home.step1Sub')}
           </p>
-          <p class="mb-4 text-sm text-text-secondary">{t(locale, 'detail.plannedSub')}</p>
         </>
       )}
-      {showsInstallSteps && (
-        <ol class="flex list-decimal flex-col gap-2 pl-5 text-sm text-text-secondary">
-          <li>{t(locale, 'detail.step1')}</li>
-          <li>{t(locale, 'detail.step2')}</li>
-          <li>{t(locale, 'detail.step3')}</li>
-        </ol>
+      {installUrl && (
+        <DetailInstall installUrl={installUrl} downloadHref={RELEASES_URL} locale={locale} />
       )}
-      <p class="mt-4 font-mono text-xs text-text-muted">v{addon.version}</p>
-    </aside>
-  </div>
-</div>
+    </section>
 
-<script>
-  const root = document.querySelector('[data-detail-root]');
-  if (root) {
-    const done = root.querySelector('[data-copied]') as HTMLElement | null;
-    root.querySelectorAll('[data-copy]').forEach((btn) => {
-      btn.addEventListener('click', async () => {
-        const text = btn.getAttribute('data-copy') ?? '';
-        try {
-          await navigator.clipboard.writeText(text);
-        } catch {
-          const ta = document.createElement('textarea');
-          ta.value = text;
-          document.body.appendChild(ta);
-          ta.select();
-          document.execCommand('copy');
-          ta.remove();
-        }
-        if (done) {
-          done.hidden = false;
-          setTimeout(() => (done.hidden = true), 2000);
-        }
-      });
-    });
-  }
-</script>
+    <section
+      aria-labelledby="detail-facts"
+      class:list={[
+        'col-span-2 mt-8 border-t pt-6 md:col-span-1 md:col-start-2 lg:col-start-3 lg:row-span-2 lg:row-start-1 lg:mt-0 lg:border-t-0 lg:border-l lg:py-4 lg:pl-8',
+        planned ? 'border-dashed border-text-muted/60' : 'border-border-subtle',
+      ]}
+    >
+      <h2 id="detail-facts" class="font-serif text-xl leading-tight font-bold tracking-tight">
+        {t(locale, 'detail.factsTitle')}
+      </h2>
+      <dl class="mt-5 grid gap-x-8 gap-y-4 min-[26rem]:grid-cols-2 lg:grid-cols-1">
+        {facts.map((fact) => (
+          <div>
+            <dt class="text-sm text-text-muted">{fact.label}</dt>
+            <dd class="mt-0.5 text-text-primary">{fact.value}</dd>
+          </div>
+        ))}
+      </dl>
+      <a href={reportHref} class={`mt-5 text-sm ${quietLink}`}>
+        {t(locale, 'detail.report')}
+      </a>
+    </section>
+  </div>
+
+  {others.length > 0 && (
+    <section aria-labelledby="detail-others" class={`mt-16 lg:mt-24 ${row}`}>
+      <div>
+        <h2 id="detail-others" class={heading}>
+          {t(locale, planned ? 'detail.othersPlannedTitle' : 'detail.othersTitle')}
+        </h2>
+        <a href={catalogHref(locale)} class={`mt-2 ${quietLink}`}>
+          {t(locale, 'home.catalogCta')}
+        </a>
+      </div>
+      <ul>
+        {others.map((other) => (
+          <CatalogEntry addon={other} locale={locale} />
+        ))}
+      </ul>
+    </section>
+  )}
+
+  <section
+    aria-labelledby="detail-manifest"
+    class={`mt-10 border-t border-border-subtle pt-8 lg:mt-14 ${row}`}
+  >
+    <div>
+      <h2 id="detail-manifest" class={heading}>
+        {t(locale, 'detail.manifestTitle')}
+      </h2>
+      <p class="mt-3 max-w-sm leading-relaxed text-pretty text-text-secondary">
+        {t(locale, 'detail.manifestSub')}
+      </p>
+      <a href={docsHref} class={`mt-1 ${quietLink}`}>
+        {t(locale, 'detail.viewSchema')}
+      </a>
+    </div>
+    <details class="group min-w-0">
+      <summary class="flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 rounded-lg border border-text-muted/70 px-5 py-2 text-text-primary outline-accent transition-colors hover:border-text-primary focus-visible:outline-2 focus-visible:outline-offset-2 [&::-webkit-details-marker]:hidden">
+        {t(locale, 'detail.manifestToggle', { version: addon.version })}
+        <svg
+          viewBox="0 0 16 16"
+          class="h-4 w-4 shrink-0 transition-transform group-open:rotate-180 motion-reduce:transition-none"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M3 6l5 5 5-5"></path>
+        </svg>
+      </summary>
+      <pre class="mt-3 rounded-lg bg-surface-1 p-5 font-mono text-[0.8125rem] leading-relaxed break-words whitespace-pre-wrap text-text-secondary">{manifestJson}</pre>
+    </details>
+  </section>
+</div>
