@@ -1,4 +1,5 @@
 ---
+import HomeHero from '@/components/HomeHero.astro';
 import {
   ADDONS,
   addonDetailHref,
@@ -15,7 +16,6 @@ export interface Props {
 const { locale } = Astro.props;
 
 const catalogUrl = catalogHref(locale);
-const submitHref = locale === 'es' ? '/enviar' : '/en/submit';
 
 // The home advertises what actually works: `planned` entries are registered but
 // have no working catalog, so they never inflate the counts. They are still
@@ -58,31 +58,9 @@ const steps = [
 ];
 ---
 
-<div class="mx-auto flex max-w-6xl flex-col gap-16 px-4 py-12">
-  <section class="flex flex-col items-center gap-6 py-8 text-center">
-    <span class="inline-flex items-center rounded-full border border-border-subtle bg-surface-1 px-4 py-1.5 text-sm text-text-secondary">
-      {t(locale, 'home.badge')}
-    </span>
-    <h1 class="max-w-3xl font-serif text-5xl font-bold text-text-primary">
-      {t(locale, 'home.title')}
-    </h1>
-    <p class="max-w-2xl text-lg text-text-secondary">{t(locale, 'home.subtitle')}</p>
-    <div class="flex flex-col gap-3 sm:flex-row">
-      <a
-        href={catalogUrl}
-        class="rounded-lg bg-accent px-6 py-2.5 font-sans text-sm font-semibold text-accent-ink transition hover:brightness-110"
-      >
-        {t(locale, 'home.catalogCta')}
-      </a>
-      <a
-        href={submitHref}
-        class="rounded-lg border border-border-subtle px-6 py-2.5 font-sans text-sm font-semibold text-text-primary transition hover:border-accent hover:text-accent"
-      >
-        {t(locale, 'home.submitCta')}
-      </a>
-    </div>
-  </section>
+<HomeHero locale={locale} />
 
+<div class="mx-auto flex max-w-6xl flex-col gap-16 px-4 py-12">
   <section aria-label={t(locale, 'home.statsAria')} class="grid grid-cols-1 gap-4 sm:grid-cols-3">
     <div class="rounded-xl border border-border-subtle bg-surface-1 p-6 text-center">
       <p class="font-serif text-4xl font-bold text-text-primary">{addonCount}</p>

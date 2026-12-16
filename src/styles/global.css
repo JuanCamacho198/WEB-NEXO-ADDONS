@@ -25,3 +25,10 @@
   --font-sans: 'Inter', sans-serif;
   --font-mono: 'JetBrains Mono', monospace;
 }
+
+/* Home hero: a source's books slide along the shelf into place. */
+@keyframes shelve {
+  from {
+    transform: translateX(100vw);
+  }
+}

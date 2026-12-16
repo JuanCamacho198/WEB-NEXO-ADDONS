@@ -1,0 +1,262 @@
+---
+import AddonIcon from '@/components/AddonIcon.astro';
+import { ADDONS, addonDetailHref, catalogHref, type AddonSeed } from '@/data/addons';
+import { t, type UiLocale } from '@/i18n';
+
+export interface Props {
+  locale: UiLocale;
+}
+
+const { locale } = Astro.props;
+
+const submitHref = locale === 'es' ? '/enviar' : '/en/submit';
+
+// Each addon is a section of the reader's shelf: full of books when it works,
+// an empty dashed outline while it is planned. Capped so the hero keeps its
+// height as the directory grows; the catalog lists everything.
+const working = ADDONS.filter((a) => a.availability !== 'planned').slice(0, 4);
+const planned = ADDONS.filter((a) => a.availability === 'planned').slice(0, 4);
+
+const sourceName = (addon: AddonSeed) => addon.catalogs[0]?.name ?? addon.name;
+const workingStatus = (addon: AddonSeed) =>
+  t(locale, addon.availability === 'builtin' ? 'detail.includedTitle' : 'catalog.tagCommunity');
+
+type Tone = 'accent' | 'soft' | 'paper' | 'leather' | 'slate';
+type Detail = 'plain' | 'bands' | 'plate' | 'lead';
+type Spine = [width: number, height: number, tone: Tone, detail: Detail];
+
+const tones: Record<Tone, { fill: string; detail: string; plate: string }> = {
+  accent: { fill: 'fill-accent', detail: 'fill-accent-ink', plate: 'fill-text-primary' },
+  soft: { fill: 'fill-accent-soft', detail: 'fill-accent-ink', plate: 'fill-text-primary' },
+  paper: { fill: 'fill-text-primary', detail: 'fill-accent-ink', plate: 'fill-accent' },
+  leather: { fill: 'fill-accent-ink', detail: 'fill-accent-soft', plate: 'fill-accent-soft' },
+  slate: { fill: 'fill-border-subtle', detail: 'fill-text-muted', plate: 'fill-text-muted' },
+};
+
+const SHELF_HEIGHT = 190;
+const LEAN_DEGREES = 9;
+
+// The last spine of each set leans on its neighbour.
+const spineSets: Spine[][] = [
+  [
+    [22, 150, 'leather', 'bands'],
+    [17, 136, 'accent', 'plain'],
+    [44, 176, 'accent', 'lead'],
+    [20, 158, 'paper', 'plate'],
+    [26, 142, 'accent', 'bands'],
+    [15, 164, 'slate', 'plain'],
+    [24, 154, 'soft', 'plate'],
+    [18, 168, 'leather', 'bands'],
+    [20, 140, 'accent', 'bands'],
+  ],
+  [
+    [26, 162, 'paper', 'bands'],
+    [16, 146, 'slate', 'plain'],
+    [22, 134, 'paper', 'plate'],
+    [44, 172, 'paper', 'lead'],
+    [18, 156, 'soft', 'plain'],
+    [28, 144, 'slate', 'bands'],
+    [17, 166, 'paper', 'plain'],
+    [22, 150, 'leather', 'plate'],
+    [18, 132, 'paper', 'bands'],
+  ],
+];
+
+const layOut = (spines: Spine[]) => {
+  let x = 4;
+  return spines.map(([width, height, tone, detail], i) => {
+    const leans = i === spines.length - 1;
+    const offset = leans ? height * Math.sin((LEAN_DEGREES * Math.PI) / 180) : 0;
+    const left = x + offset;
+    x += width + 2;
+    return {
+      width,
+      height,
+      detail,
+      left,
+      top: SHELF_HEIGHT - height,
+      tone: tones[tone],
+      transform: leans ? `rotate(${-LEAN_DEGREES} ${left} ${SHELF_HEIGHT})` : undefined,
+    };
+  });
+};
+
+const emptySlots: Array<[width: number, height: number]> = [
+  [18, 72],
+  [36, 88],
+  [15, 66],
+  [22, 80],
+];
+const slots = emptySlots.map(([width, height], i) => ({
+  width,
+  height,
+  left: 4 + emptySlots.slice(0, i).reduce((sum, [w]) => sum + w + 5, 0),
+}));
+
+const linkFocus =
+  'rounded-sm outline-accent focus-visible:relative focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-4';
+---
+
+<section class="overflow-x-clip">
+  <div class="mx-auto grid max-w-6xl gap-10 px-4 pt-10 pb-4 md:gap-14 md:pt-16 lg:grid-cols-[5fr_7fr] lg:items-center lg:gap-16">
+    <div class="grid gap-5 md:grid-cols-[11fr_12fr] md:items-start md:gap-8 lg:grid-cols-1 lg:gap-7">
+      <h1 class="font-serif text-5xl leading-none font-bold tracking-tight text-balance text-text-primary md:text-[3.5rem] lg:text-6xl xl:text-7xl">
+        {t(locale, 'home.title')}
+      </h1>
+      <div class="flex flex-col gap-6 lg:gap-8">
+        <p class="max-w-md text-base leading-relaxed text-text-secondary lg:text-lg">
+          {t(locale, 'home.subtitle')}
+        </p>
+        <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-6">
+          <a
+            href={catalogHref(locale)}
+            class="inline-flex min-h-12 items-center justify-center rounded-lg bg-accent px-7 text-base font-semibold whitespace-nowrap text-accent-ink outline-accent transition hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-offset-4 active:translate-y-px active:bg-accent"
+          >
+            {t(locale, 'home.catalogCta')}
+          </a>
+          <a
+            href={submitHref}
+            class="inline-flex min-h-12 items-center justify-center rounded-lg text-base whitespace-nowrap text-text-secondary underline decoration-text-muted underline-offset-4 outline-accent transition hover:text-text-primary hover:decoration-accent focus-visible:outline-2 active:text-accent"
+          >
+            {t(locale, 'home.submitCta')}
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="flex min-w-0 flex-col gap-8">
+      <div>
+        <p id="hero-working" class="mb-4 text-sm font-semibold text-text-primary">
+          {t(locale, 'home.shelfWorking')}
+        </p>
+        <ul aria-labelledby="hero-working" class="grid grid-cols-2">
+          {working.map((addon, i) => (
+            <li class="min-w-0">
+              <a href={addonDetailHref(locale, addon.id)} class={`group block ${linkFocus}`}>
+                <svg
+                  viewBox={`0 0 280 ${SHELF_HEIGHT}`}
+                  class={`block w-full overflow-visible motion-safe:animate-[shelve_900ms_cubic-bezier(0.16,1,0.3,1)_both] ${
+                    i % 2 === 0 ? '' : 'motion-safe:[animation-delay:180ms]'
+                  }`}
+                  aria-hidden="true"
+                >
+                  {layOut(spineSets[i % spineSets.length]).map((s) => (
+                    <g transform={s.transform}>
+                      <g
+                        class={
+                          s.detail === 'lead'
+                            ? 'transition-transform duration-200 group-hover:-translate-y-3 group-focus-visible:-translate-y-3 group-active:-translate-y-1 motion-reduce:transition-none'
+                            : undefined
+                        }
+                      >
+                        <rect
+                          x={s.left}
+                          y={s.top}
+                          width={s.width}
+                          height={s.height}
+                          rx="2"
+                          class={s.tone.fill}
+                        />
+                        {(s.detail === 'bands' || s.detail === 'lead') && (
+                          <g class={s.tone.detail}>
+                            <rect x={s.left} y={s.top + 12} width={s.width} height="2" />
+                            <rect x={s.left} y={s.top + 17} width={s.width} height="2" />
+                            <rect x={s.left} y={SHELF_HEIGHT - 16} width={s.width} height="2" />
+                          </g>
+                        )}
+                        {s.detail === 'plate' && (
+                          <rect
+                            x={s.left + 4}
+                            y={s.top + 22}
+                            width={s.width - 8}
+                            height="44"
+                            rx="1"
+                            class={s.tone.plate}
+                          />
+                        )}
+                        {s.detail === 'lead' && (
+                          <svg
+                            x={s.left + 8}
+                            y={s.top + 56}
+                            width={s.width - 16}
+                            height={s.width - 16}
+                            class="text-accent-ink"
+                          >
+                            <AddonIcon icon={addon.icon} class="h-full w-full" />
+                          </svg>
+                        )}
+                      </g>
+                    </g>
+                  ))}
+                </svg>
+                <span
+                  class:list={[
+                    'relative block h-2.5 border-t border-accent-soft/40 bg-accent-ink',
+                    i === working.length - 1 &&
+                      'after:absolute after:-z-10 after:-top-px after:left-full after:h-2.5 after:w-screen after:border-t after:border-accent-soft/40 after:bg-accent-ink',
+                  ]}
+                  aria-hidden="true"
+                />
+                <span class="block pt-3 pr-4">
+                  <span class="block text-sm leading-snug font-semibold text-text-primary underline decoration-text-muted underline-offset-4 transition-colors group-hover:text-accent group-hover:decoration-accent group-active:text-accent-soft sm:text-base">
+                    {sourceName(addon)}
+                  </span>
+                  <span class="mt-1 block text-sm text-text-secondary">{workingStatus(addon)}</span>
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      {planned.length > 0 && (
+        <div>
+          <p id="hero-planned" class="mb-4 text-sm text-text-muted">
+            {t(locale, 'home.shelfPlanned')}
+          </p>
+          <ul aria-labelledby="hero-planned" class="grid grid-cols-4">
+            {planned.map((addon, i) => (
+              <li class="min-w-0">
+                <a href={addonDetailHref(locale, addon.id)} class={`group block ${linkFocus}`}>
+                  <svg
+                    viewBox="0 0 140 90"
+                    class="block w-full text-text-muted/60 transition-colors group-hover:text-text-secondary"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-dasharray="4 4"
+                    aria-hidden="true"
+                  >
+                    {slots.map((s) => (
+                      <rect x={s.left} y={90 - s.height} width={s.width} height={s.height} rx="2" />
+                    ))}
+                    <svg
+                      x={slots[1].left + 8}
+                      y="30"
+                      width="20"
+                      height="20"
+                      stroke-dasharray="none"
+                    >
+                      <AddonIcon icon={addon.icon} class="h-full w-full" />
+                    </svg>
+                  </svg>
+                  <span
+                    class:list={[
+                      'relative block h-1.5 bg-border-subtle',
+                      i === planned.length - 1 &&
+                        'after:absolute after:-z-10 after:top-0 after:left-full after:h-full after:w-screen after:bg-border-subtle',
+                    ]}
+                    aria-hidden="true"
+                  />
+                  <span class="block min-h-11 pt-3 pr-2 text-[0.8125rem] leading-snug text-text-secondary underline decoration-text-muted/60 underline-offset-4 transition-colors group-hover:text-text-primary group-hover:decoration-text-primary group-active:text-text-muted sm:text-sm">
+                    {sourceName(addon)}
+                  </span>
+                  <span class="sr-only">{t(locale, 'catalog.tagPlanned')}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </div>
+  </div>
+</section>
