@@ -41,10 +41,10 @@ const groups: Group[] = [
     facet: 'cap',
     legend: t(locale, 'catalog.filter.caps'),
     options: [
-      // `?cap=search` keeps working, but it is not offered: every manifest
-      // declares the resource, including catalogs without title search.
-      { value: 'search', label: t(locale, 'catalog.filter.capSearch'), urlOnly: true },
-      { value: 'book-details', label: t(locale, 'catalog.filter.capDetails') },
+      // `?cap=search` (v2 alias of catalog) keeps working via the URL state
+      // normalizer in CatalogView, but only the v3 resource names are offered.
+      { value: 'catalog', label: t(locale, 'catalog.filter.capSearch'), urlOnly: true },
+      { value: 'meta', label: t(locale, 'catalog.filter.capDetails') },
     ],
   },
   {

@@ -6,6 +6,9 @@
       "id": "gutendex",
       "name": "Gutendex",
       "version": "1.0.0",
+      "types": [
+        "book"
+      ],
       "author": "Project Gutenberg",
       "license": "Dominio público",
       "languages": [
@@ -21,15 +24,78 @@
       },
       "catalogs": [
         {
-          "type": "book-catalog",
+          "type": "book",
           "id": "gutendex",
-          "name": "Project Gutenberg (via Gutendex)"
+          "name": "Project Gutenberg (via Gutendex)",
+          "extra": [
+            {
+              "name": "search",
+              "isRequired": false
+            },
+            {
+              "name": "skip",
+              "isRequired": false
+            }
+          ]
         }
       ],
       "resources": [
-        "search",
-        "book-details"
+        {
+          "name": "catalog",
+          "types": [
+            "book"
+          ]
+        },
+        {
+          "name": "meta",
+          "types": [
+            "book"
+          ]
+        }
       ],
+      "manifest": {
+        "id": "gutendex",
+        "name": "Gutendex",
+        "version": "1.0.0",
+        "types": [
+          "book"
+        ],
+        "catalogs": [
+          {
+            "type": "book",
+            "id": "gutendex",
+            "name": "Project Gutenberg (via Gutendex)",
+            "extra": [
+              {
+                "name": "search",
+                "isRequired": false
+              },
+              {
+                "name": "skip",
+                "isRequired": false
+              }
+            ]
+          }
+        ],
+        "resources": [
+          {
+            "name": "catalog",
+            "types": [
+              "book"
+            ]
+          },
+          {
+            "name": "meta",
+            "types": [
+              "book"
+            ]
+          }
+        ],
+        "description": "Over 70,000 free ebooks from Project Gutenberg, with search and full details.",
+        "idPrefixes": [
+          "gutenberg:"
+        ]
+      },
       "detailUrl": {
         "es": "https://nexo-addons.jcamachomolina503.workers.dev/catalogo/gutendex",
         "en": "https://nexo-addons.jcamachomolina503.workers.dev/en/catalog/gutendex"
@@ -39,6 +105,9 @@
       "id": "internet-archive-texts",
       "name": "Internet Archive",
       "version": "1.0.0",
+      "types": [
+        "book"
+      ],
       "author": "Internet Archive",
       "license": "Mixta abierta",
       "languages": [
@@ -56,13 +125,88 @@
         {
           "type": "book",
           "id": "archive",
-          "name": "Internet Archive"
+          "name": "Internet Archive",
+          "extra": [
+            {
+              "name": "search",
+              "isRequired": false
+            },
+            {
+              "name": "skip",
+              "isRequired": false
+            }
+          ]
         }
       ],
       "resources": [
-        "search",
-        "book-details"
+        {
+          "name": "catalog",
+          "types": [
+            "book"
+          ]
+        },
+        {
+          "name": "meta",
+          "types": [
+            "book"
+          ]
+        },
+        {
+          "name": "stream",
+          "types": [
+            "book"
+          ]
+        }
       ],
+      "manifest": {
+        "id": "internet-archive-texts",
+        "name": "Internet Archive",
+        "version": "1.0.0",
+        "types": [
+          "book"
+        ],
+        "catalogs": [
+          {
+            "type": "book",
+            "id": "archive",
+            "name": "Internet Archive",
+            "extra": [
+              {
+                "name": "search",
+                "isRequired": false
+              },
+              {
+                "name": "skip",
+                "isRequired": false
+              }
+            ]
+          }
+        ],
+        "resources": [
+          {
+            "name": "catalog",
+            "types": [
+              "book"
+            ]
+          },
+          {
+            "name": "meta",
+            "types": [
+              "book"
+            ]
+          },
+          {
+            "name": "stream",
+            "types": [
+              "book"
+            ]
+          }
+        ],
+        "description": "Millions of digitized texts from archive.org: search, details, and direct EPUB or PDF download for openly available items.",
+        "idPrefixes": [
+          "archive:"
+        ]
+      },
       "detailUrl": {
         "es": "https://nexo-addons.jcamachomolina503.workers.dev/catalogo/internet-archive-texts",
         "en": "https://nexo-addons.jcamachomolina503.workers.dev/en/catalog/internet-archive-texts"
@@ -72,6 +216,9 @@
       "id": "standard-ebooks",
       "name": "Standard Ebooks",
       "version": "1.0.0",
+      "types": [
+        "book"
+      ],
       "author": "Standard Ebooks",
       "license": "Dominio público",
       "languages": [
@@ -87,14 +234,78 @@
       },
       "catalogs": [
         {
-          "type": "book-catalog",
+          "type": "book",
           "id": "standard-ebooks",
-          "name": "Standard Ebooks"
+          "name": "Standard Ebooks",
+          "extra": [
+            {
+              "name": "search",
+              "isRequired": false
+            },
+            {
+              "name": "skip",
+              "isRequired": false
+            }
+          ]
         }
       ],
       "resources": [
-        "search"
+        {
+          "name": "catalog",
+          "types": [
+            "book"
+          ]
+        },
+        {
+          "name": "meta",
+          "types": [
+            "book"
+          ]
+        }
       ],
+      "manifest": {
+        "id": "standard-ebooks",
+        "name": "Standard Ebooks",
+        "version": "1.0.0",
+        "types": [
+          "book"
+        ],
+        "catalogs": [
+          {
+            "type": "book",
+            "id": "standard-ebooks",
+            "name": "Standard Ebooks",
+            "extra": [
+              {
+                "name": "search",
+                "isRequired": false
+              },
+              {
+                "name": "skip",
+                "isRequired": false
+              }
+            ]
+          }
+        ],
+        "resources": [
+          {
+            "name": "catalog",
+            "types": [
+              "book"
+            ]
+          },
+          {
+            "name": "meta",
+            "types": [
+              "book"
+            ]
+          }
+        ],
+        "description": "The latest Standard Ebooks editions: carefully formatted public-domain classics in English. It can't be searched by title.",
+        "idPrefixes": [
+          "standardebooks:"
+        ]
+      },
       "detailUrl": {
         "es": "https://nexo-addons.jcamachomolina503.workers.dev/catalogo/standard-ebooks",
         "en": "https://nexo-addons.jcamachomolina503.workers.dev/en/catalog/standard-ebooks"

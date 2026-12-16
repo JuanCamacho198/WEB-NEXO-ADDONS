@@ -5,7 +5,7 @@ import DocsFields from '@/components/DocsFields.astro';
 import DocsManifest from '@/components/DocsManifest.astro';
 import DocsResponses from '@/components/DocsResponses.astro';
 import DocsText from '@/components/DocsText.astro';
-import { pageIntro, pageTitle, sectionTitle, solidButton } from '@/components/styles';
+import { pageIntro, pageTitle, quietLink, sectionTitle, solidButton } from '@/components/styles';
 import { t, type UiLocale } from '@/i18n';
 
 export interface Props {
@@ -15,6 +15,16 @@ export interface Props {
 const { locale } = Astro.props;
 
 const submitHref = locale === 'es' ? '/enviar' : '/en/submit';
+const protocolDocHref = 'https://github.com/JuanCamacho198/NEXO/blob/main/docs/addon-protocol.md';
+
+// Summary only: the full protocol lives in docs/addon-protocol.md, so this page
+// states the shape and links out instead of restating a contract it would drift from.
+const summary = [
+  t(locale, 'docs.v3Summary1'),
+  t(locale, 'docs.v3Summary2'),
+  t(locale, 'docs.v3Summary3'),
+  t(locale, 'docs.v3Summary4'),
+];
 
 // Same ids in both languages, so a shared link survives a language switch.
 const sections = [
@@ -27,15 +37,16 @@ const sections = [
   { id: 'publish', label: t(locale, 'docs.navPublish') },
 ];
 
-const commands = `git clone --depth 1 https://github.com/JuanCamacho198/NEXO.git
-cd NEXO
-bun run --cwd packages/manifest-validator validate -- https://example.com/manifest.json`;
+const commands = `git clone --depth 1 https://github.com/JuanCamacho198/WEB-NEXO-ADDONS.git
+cd WEB-NEXO-ADDONS
+bun run --cwd packages/addon-protocol validate -- https://example.com/manifest.json`;
 const passed = `Valid manifest: https://example.com/manifest.json
 id: ${t(locale, 'submit.templateId')}
 name: ${t(locale, 'submit.templateName')}
-version: 1.0.0
+version: 3.0.0
+types: book
 catalogs: 1
-capabilities: resolve`;
+resources: catalog, meta`;
 const failed = 'ADDON_FETCH_BAD_CONTENT_TYPE: content type is not JSON: text/plain; charset=utf-8';
 
 const unchecked = [
@@ -84,6 +95,19 @@ const ribbon =
         <p class={prose}>
           <DocsText text={t(locale, 'docs.exampleIntro')} />
         </p>
+        <div class="mt-6 rounded-lg border border-border-subtle p-4 sm:p-5">
+          <h3 class="font-semibold text-text-primary">{t(locale, 'docs.v3Title')}</h3>
+          <ul class="mt-3 grid gap-2">
+            {summary.map((item) => (
+              <li class="leading-relaxed text-pretty text-text-secondary">
+                <DocsText text={item} />
+              </li>
+            ))}
+          </ul>
+          <a href={protocolDocHref} class={`mt-3 inline-flex ${quietLink}`}>
+            {t(locale, 'docs.v3DocCta')}
+          </a>
+        </div>
         <div class="mt-4">
           <DocsManifest locale={locale} />
         </div>

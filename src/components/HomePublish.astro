@@ -1,7 +1,7 @@
 ---
 import JsonCode from '@/components/JsonCode.astro';
 import { underlinedLink } from '@/components/styles';
-import { ADDONS } from '@/data/addons';
+import { ADDONS, toManifestV3 } from '@/data/addons';
 import { t, type UiLocale } from '@/i18n';
 
 export interface Props {
@@ -15,9 +15,9 @@ const docsHref = locale === 'es' ? '/docs' : '/en/docs';
 
 // The shortest real manifest, so the example stays compact as addons are added.
 const example = ADDONS.filter((a) => a.availability !== 'planned')
-  .map(({ id, name, version, catalogs, resources }) => ({
-    name,
-    json: JSON.stringify({ id, name, version, catalogs, resources }, null, 2),
+  .map((addon) => ({
+    name: addon.name,
+    json: JSON.stringify(toManifestV3(addon), null, 2),
   }))
   .sort((a, b) => a.json.length - b.json.length)[0];
 ---

@@ -3,6 +3,7 @@ import CopyButton from '@/components/CopyButton.astro';
 import JsonCode from '@/components/JsonCode.astro';
 import { quietLink } from '@/components/styles';
 import { t, type UiLocale } from '@/i18n';
+import type { AddonManifestV3 } from '@nexo/addon-protocol';
 
 export interface Props {
   locale: UiLocale;
@@ -14,22 +15,32 @@ const id = t(locale, 'submit.templateId');
 const name = t(locale, 'submit.templateName');
 const fileName = `${id}.json`;
 
-// The validator only requires the first five fields. `license` is here because
-// the catalog entry cannot have it blank, and `searchUrl` because the app finds
-// no books without it.
-const template = JSON.stringify(
-  {
-    id,
-    name,
-    version: '1.0.0',
-    catalogs: [{ type: 'book-catalog', id, name }],
-    resources: ['search'],
-    searchUrl: 'https://example.com/api?q={query}&p={page}',
-    license: t(locale, 'submit.templateLicense'),
-  },
-  null,
-  2,
-);
+// Typed as `AddonManifestV3`, so `astro check` fails if this drifts from the
+// shape `parseManifestV3` accepts. `nexo.license` is here because the catalog
+// entry cannot have it blank.
+const templateManifest: AddonManifestV3 = {
+  id,
+  name,
+  version: '3.0.0',
+  types: ['book'],
+  catalogs: [
+    {
+      type: 'book',
+      id,
+      name,
+      extra: [
+        { name: 'search', isRequired: false },
+        { name: 'skip', isRequired: false },
+      ],
+    },
+  ],
+  resources: [
+    { name: 'catalog', types: ['book'] },
+    { name: 'meta', types: ['book'] },
+  ],
+  nexo: { license: t(locale, 'submit.templateLicense') },
+};
+const template = JSON.stringify(templateManifest, null, 2);
 const downloadHref = `data:application/json;charset=utf-8,${encodeURIComponent(template)}`;
 ---
 

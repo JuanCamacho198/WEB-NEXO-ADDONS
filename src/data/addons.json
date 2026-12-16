@@ -3,14 +3,23 @@
     "id": "gutendex",
     "name": "Gutendex",
     "version": "1.0.0",
+    "types": ["book"],
     "catalogs": [
       {
-        "type": "book-catalog",
+        "type": "book",
         "id": "gutendex",
-        "name": "Project Gutenberg (via Gutendex)"
+        "name": "Project Gutenberg (via Gutendex)",
+        "extra": [
+          { "name": "search", "isRequired": false },
+          { "name": "skip", "isRequired": false }
+        ]
       }
     ],
-    "resources": ["search", "book-details"],
+    "resources": [
+      { "name": "catalog", "types": ["book"] },
+      { "name": "meta", "types": ["book"] }
+    ],
+    "idPrefixes": ["gutenberg:"],
     "author": "Project Gutenberg",
     "license": "Dominio público",
     "languages": ["multi"],
@@ -29,14 +38,23 @@
     "id": "standard-ebooks",
     "name": "Standard Ebooks",
     "version": "1.0.0",
+    "types": ["book"],
     "catalogs": [
       {
-        "type": "book-catalog",
+        "type": "book",
         "id": "standard-ebooks",
-        "name": "Standard Ebooks"
+        "name": "Standard Ebooks",
+        "extra": [
+          { "name": "search", "isRequired": false },
+          { "name": "skip", "isRequired": false }
+        ]
       }
     ],
-    "resources": ["search"],
+    "resources": [
+      { "name": "catalog", "types": ["book"] },
+      { "name": "meta", "types": ["book"] }
+    ],
+    "idPrefixes": ["standardebooks:"],
     "author": "Standard Ebooks",
     "license": "Dominio público",
     "languages": ["en"],
@@ -55,14 +73,23 @@
     "id": "librivox",
     "name": "LibriVox",
     "version": "1.0.0",
+    "types": ["book"],
     "catalogs": [
       {
-        "type": "book-catalog",
+        "type": "book",
         "id": "librivox",
-        "name": "LibriVox"
+        "name": "LibriVox",
+        "extra": [
+          { "name": "search", "isRequired": false },
+          { "name": "skip", "isRequired": false }
+        ]
       }
     ],
-    "resources": ["search"],
+    "resources": [
+      { "name": "catalog", "types": ["book"] },
+      { "name": "meta", "types": ["book"] }
+    ],
+    "idPrefixes": ["librivox:"],
     "author": "LibriVox",
     "license": "Dominio público",
     "languages": ["multi"],
@@ -81,14 +108,22 @@
     "id": "wikisource",
     "name": "Wikisource",
     "version": "1.0.0",
+    "types": ["book"],
     "catalogs": [
       {
-        "type": "book-catalog",
+        "type": "book",
         "id": "wikisource",
-        "name": "Wikisource"
+        "name": "Wikisource",
+        "extra": [
+          { "name": "search", "isRequired": false },
+          { "name": "skip", "isRequired": false }
+        ]
       }
     ],
-    "resources": ["search"],
+    "resources": [
+      { "name": "catalog", "types": ["book"] },
+      { "name": "meta", "types": ["book"] }
+    ],
     "author": "Wikimedia",
     "license": "Mixta abierta",
     "languages": ["es"],
@@ -107,14 +142,22 @@
     "id": "faded-page",
     "name": "Faded Page",
     "version": "1.0.0",
+    "types": ["book"],
     "catalogs": [
       {
-        "type": "book-catalog",
+        "type": "book",
         "id": "faded-page",
-        "name": "Faded Page"
+        "name": "Faded Page",
+        "extra": [
+          { "name": "search", "isRequired": false },
+          { "name": "skip", "isRequired": false }
+        ]
       }
     ],
-    "resources": ["search"],
+    "resources": [
+      { "name": "catalog", "types": ["book"] },
+      { "name": "meta", "types": ["book"] }
+    ],
     "author": "Faded Page",
     "license": "Dominio público (CA)",
     "languages": ["en"],
@@ -133,14 +176,24 @@
     "id": "internet-archive-texts",
     "name": "Internet Archive",
     "version": "1.0.0",
+    "types": ["book"],
     "catalogs": [
       {
         "type": "book",
         "id": "archive",
-        "name": "Internet Archive"
+        "name": "Internet Archive",
+        "extra": [
+          { "name": "search", "isRequired": false },
+          { "name": "skip", "isRequired": false }
+        ]
       }
     ],
-    "resources": ["search", "book-details"],
+    "resources": [
+      { "name": "catalog", "types": ["book"] },
+      { "name": "meta", "types": ["book"] },
+      { "name": "stream", "types": ["book"] }
+    ],
+    "idPrefixes": ["archive:"],
     "author": "Internet Archive",
     "license": "Mixta abierta",
     "languages": ["multi"],

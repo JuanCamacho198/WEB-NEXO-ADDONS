@@ -16,6 +16,7 @@ const errors = [
   { code: 'ADDON_FETCH_NETWORK', desc: t(locale, 'docs.error.network') },
   { code: 'ADDON_FETCH_TOO_LARGE', desc: t(locale, 'docs.error.size') },
   { code: 'ADDON_FETCH_BAD_CONTENT_TYPE', desc: t(locale, 'docs.error.type') },
+  { code: 'ADDON_FETCH_UNSUPPORTED_TYPE', desc: t(locale, 'docs.error.unsupportedType') },
   { code: INVALID, desc: t(locale, 'docs.error.shape') },
 ];
 
@@ -23,21 +24,48 @@ const errors = [
 const messages = [
   { text: 'manifest is not valid JSON', desc: t(locale, 'docs.msg.json') },
   { text: 'manifest must be a JSON object', desc: t(locale, 'docs.msg.object') },
-  { text: 'missing required field …', desc: t(locale, 'docs.msg.missing') },
-  { text: 'catalogs must be a non-empty array', desc: t(locale, 'docs.msg.catalogs') },
+  {
+    text: 'id must be a non-empty string of at most 2048 chars',
+    desc: t(locale, 'docs.msg.missing'),
+  },
+  { text: 'types must be a non-empty array', desc: t(locale, 'docs.msg.types') },
+  { text: 'too many types entries', desc: t(locale, 'docs.msg.typesMany') },
+  {
+    text: 'type "audiobook" is reserved and not implemented',
+    desc: t(locale, 'docs.msg.typeReserved'),
+  },
+  { text: 'catalogs must be an array', desc: t(locale, 'docs.msg.catalogs') },
   { text: 'too many catalogs', desc: t(locale, 'docs.msg.catalogsMany') },
   { text: 'catalog entry must be an object', desc: t(locale, 'docs.msg.entry') },
-  { text: 'catalog entry missing …', desc: t(locale, 'docs.msg.entryMissing') },
+  {
+    text: 'catalog type must be a non-empty string of at most 512 chars',
+    desc: t(locale, 'docs.msg.entryMissing'),
+  },
+  {
+    text: 'catalog extra must be an array of at most 8 entries',
+    desc: t(locale, 'docs.msg.extra'),
+  },
+  { text: 'catalog extra entry must be an object', desc: t(locale, 'docs.msg.extraEntry') },
+  {
+    text: 'catalogs require a "meta" resource: none is declared, so the listed books have no detail view',
+    desc: t(locale, 'docs.msg.metaPair'),
+  },
   { text: 'resources must be a non-empty array', desc: t(locale, 'docs.msg.resources') },
   { text: 'too many resources', desc: t(locale, 'docs.msg.resourcesMany') },
-  { text: 'invalid resource entry', desc: t(locale, 'docs.msg.resource') },
-  { text: 'endpoint must be a non-empty https string', desc: t(locale, 'docs.msg.endpoint') },
-  { text: 'endpoint must be https: …', desc: t(locale, 'docs.msg.endpointHttps') },
   {
-    text: 'capabilities must be a non-empty array of at most 16 entries',
-    desc: t(locale, 'docs.msg.capabilities'),
+    text: 'resource entry must be a string or an object',
+    desc: t(locale, 'docs.msg.resource'),
   },
-  { text: 'invalid capability entry', desc: t(locale, 'docs.msg.capability') },
+  { text: 'nexo must be an object', desc: t(locale, 'docs.msg.nexo') },
+  { text: 'nexo exceeds 8192 chars', desc: t(locale, 'docs.msg.nexo') },
+  {
+    text: 'nexo.shape "…" is not a known shape',
+    desc: t(locale, 'docs.msg.nexoShape'),
+  },
+  {
+    text: 'nexo.templates.<resource> must be a non-empty https string',
+    desc: t(locale, 'docs.msg.template'),
+  },
 ];
 
 const anchor = (code: string) =>

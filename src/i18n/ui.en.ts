@@ -141,11 +141,11 @@ export const messagesEn = {
   'submit.prepareTitle': 'Prepare the manifest',
   'submit.prepareSub':
     'This is the file that describes your addon. Copy the template and replace the sample values with yours.',
-  'submit.fieldsIntro': 'The validator does not require these two fields, but you need them:',
+  'submit.fieldsIntro': 'These optional v3 fields are needed in practice:',
   'submit.fieldSearchUrl':
-    'The address where NEXO searches your catalog. On each search, `{query}` is replaced with the text and `{page}` with the page number. Without this field, the app finds no books.',
+    'In v3 an API that cannot serve the protocol routes declares `nexo.templates` (catalog, meta, stream) with placeholders like `{search}`, `{skip}` and `{id}`, plus a `nexo.shape` (`raw`, `gutendex`, `openlibrary` or `legacy-v2`).',
   'submit.fieldLicense':
-    'The license of the books. It is shown on the addon’s page and cannot be blank.',
+    'The license of the books, stored in `nexo.license`. It is shown on the addon’s page and cannot be blank.',
   'submit.docsCta': 'Read the manifest spec',
   'submit.templateId': 'my-addon',
   'submit.templateName': 'My addon',
@@ -184,9 +184,9 @@ export const messagesEn = {
   'submit.nextListedTitle': 'Listing in the catalog',
   'submit.nextListedSub':
     'If it is accepted, your addon appears in the catalog with the next site update. Anyone can then install it in NEXO with the manifest URL.',
-  'docs.title': 'Manifest spec',
+  'docs.title': 'Addon manifest v3',
   'docs.subtitle':
-    'An addon is a manifest: a JSON file hosted at an HTTPS URL. Here are its fields, what your URLs must return, how to validate it, and what each error means.',
+    'An addon is a v3 manifest: a JSON file hosted at an HTTPS URL that declares its types, catalogs and resources. Here are its fields, what those resources must return, how to validate it, and what each error means.',
   'docs.navAria': 'Sections of this page',
   'docs.navExample': 'Example',
   'docs.navFields': 'Fields',
@@ -198,16 +198,16 @@ export const messagesEn = {
   'docs.requiredWhy': 'Without them, the validator rejects the manifest.',
   'docs.needed': 'Needed in practice',
   'docs.neededWhy':
-    '`searchUrl` so NEXO can find your books, and `license` to enter the directory.',
+    '`nexo.license` so the addon can enter the directory, and `nexo.templates` plus `nexo.shape` when your API cannot serve the protocol routes.',
   'docs.optional': 'Optional',
-  'docs.optionalWhy': 'To provide each book’s details and reading links.',
+  'docs.optionalWhy': 'Extra metadata for provenance and display: `idPrefixes` and `description`.',
   'docs.exampleTitle': 'A complete manifest',
   'docs.exampleIntro':
-    'Replace the values with yours and remove the optional fields you don’t use. Leave the variables in braces, such as `{query}`, as they are: NEXO fills them in on each request.',
+    'Replace the values with yours and remove the optional fields you don’t use. Leave the placeholders in braces, such as `{search}` or `{id}`, as they are: NEXO fills them in on each request.',
   'docs.exampleCopied': 'Manifest copied',
   'docs.fieldsTitle': 'Fields',
   'docs.fieldsIntro':
-    'If you don’t use an optional field, leave it out: an empty string or `null` fails validation. Fields not listed here are ignored, including inside `catalogs`.',
+    'Required fields and resources must be present and non-empty. Leave optional fields out instead of sending an empty string or `null`. Unknown top-level fields are ignored; unknown keys inside `nexo` and unknown `extra` names are dropped.',
   'docs.colField': 'Field',
   'docs.colType': 'Type',
   'docs.colDesc': 'Description',
@@ -217,9 +217,9 @@ export const messagesEn = {
   'docs.field.name': 'The addon’s visible name.',
   'docs.field.version': 'The addon’s version. By convention, SemVer: `1.0.0`.',
   'docs.field.catalogs':
-    'The book catalogs it provides. Each one is an object with `type`, `id` and `name`, all three required. Addons included in NEXO use `book-catalog` as the `type`.',
+    'The book catalogs it provides. Each entry is `{ type: "book", id, name, extra? }`; `type`, `id` and `name` are required. `extra` declares the arguments the catalog accepts (`search`, `skip`, `genre`, `lang`). It may be empty for a stream-only addon, and an addon with catalogs must also declare the `meta` resource.',
   'docs.field.resources':
-    'What the addon offers. Those in the directory use `search` for search and `book-details` for full details.',
+    'Required and non-empty. Each entry is `{ name, types?, idPrefixes? }`, where `name` is `catalog`, `meta`, `stream` or `subtitles`. Directory addons use `catalog`, `meta` and `stream`.',
   'docs.field.searchUrl':
     'Search URL. `{query}` is replaced with the search text and `{page}` with the page number. The validator does not require it, but NEXO finds no books without it.',
   'docs.field.detailsUrl': 'URL of a book’s details. `{bookId}` is replaced with its `id`.',
@@ -228,29 +228,30 @@ export const messagesEn = {
   'docs.field.capabilities':
     'What the addon can do. The only known value is `resolve`: include it if you use `resolveUrl`.',
   'docs.field.license':
-    'License of the books. The validator does not require it, but the directory does: it takes it from here for the addon’s entry, and it can’t be blank.',
-  'docs.limit.text': 'Non-empty string',
-  'docs.limit.catalogs': '1 to 16 catalogs. Each string, 1 to 512 characters',
+    'The license of the books lives in `nexo.license`. The validator does not require it, but the directory does: it takes it from there for the addon’s entry, and it can’t be blank.',
+  'docs.limit.text': 'Non-empty string, up to 2048 characters',
+  'docs.limit.catalogs':
+    '0 to 16 catalogs. Each field up to 512 characters; up to 8 `extra` arguments',
   'docs.limit.list': '1 to 16 strings, 1 to 64 characters each',
   'docs.limit.url': '`https://` URL of up to 2048 characters',
   'docs.limit.license': 'Non-empty string. Not checked by the validator',
   'docs.responseLink': 'What it must return',
-  'docs.responsesTitle': 'What your URLs return',
+  'docs.responsesTitle': 'What catalog, meta and stream return',
   'docs.responsesIntro':
-    'The app checks this, not the validator. Each URL responds with a 2xx status and JSON of up to 64 KB. If the response does not match the format, NEXO discards all of it.',
+    'The app checks this, not the validator. With the `raw` shape, each resource responds with a 2xx status and a JSON envelope. With a named `nexo.shape` (`gutendex`, `openlibrary` or `legacy-v2`), the app adapts the upstream API instead. Payloads that do not match are discarded.',
   'docs.response.search':
-    'An object with `results`, the list of books. Each book needs `id` and `title` as strings; the rest is optional. Links that do not start with `https://` are dropped.',
+    'For `catalog` with the `raw` shape, an object with `metas`, the list of books. Each book needs `id` and `name`; `type`, `authors`, `languages`, `subjects`, `poster`, `description`, `releaseInfo`, `publisher` and `isbn13` are optional. Unreadable entries are counted in `skipped`.',
   'docs.response.searchTotal':
-    'Send at most 32 books per response: NEXO drops the rest. If there are more pages, give the total number of results in `totalCount`: without it, NEXO does not ask for the next one.',
+    'NEXO keeps at most 200 books per catalog response and drops the rest. `{search}` and `{skip}` are passed to routed URLs or `nexo.templates.catalog`; `{skip}` pages the catalog.',
   'docs.response.details':
-    'A single book, with the same fields as those in `results` for `searchUrl`. It also needs `id` and `title`.',
+    'For `meta` with the `raw` shape, an object with `meta`: a single book using the same fields as an item in `metas`.',
   'docs.response.resolve':
-    'An object with `results`, the list of ways to read the book. `accessType` can be `free`, `buy` or `subscribe`, and `readUrl` opens outside the app.',
+    'For `stream` with the `raw` shape, an object with `streams`, the list of ways to read the book. Each stream needs an HTTP(S) `url` (download) or `externalUrl` (external link). `behaviorHints.accessType` can be `public-domain`, `borrow` or `purchase`, and `behaviorHints.format` can be `epub` or `pdf`.',
   'docs.response.resolveAccess':
-    'NEXO only uses it if the user has given the addon permission. Downloading inside the app with `downloadUrl` is reserved for public domain books.',
+    'NEXO drops torrent entries (`infoHash`, `behaviorHints.bittorrent` or a `torrent` source), links that are not HTTP(S), and keeps at most 100 streams per response. The addon needs the user’s permission before fetching streams.',
   'docs.validateTitle': 'Validate a manifest',
   'docs.validateIntro':
-    'The validator downloads the manifest from its URL, so you need to host it first: it can’t read files on your computer. It lives in the NEXO repository and runs with Bun.',
+    'The validator downloads the manifest from its URL, so you need to host it first: it can’t read files on your computer. It lives in the WEB-NEXO-ADDONS repository, runs with Bun, accepts v3 manifests natively and adapts v2 ones.',
   'docs.validateCommand': 'Replace the last URL with yours',
   'docs.validateCopied': 'Commands copied',
   'docs.validatePassed': 'If it is valid, you see a summary',
@@ -266,23 +267,25 @@ export const messagesEn = {
   'docs.error.type':
     'The `Content-Type` header is missing or is not JSON. It must be `application/json` or end in `+json`; parameters such as `charset=utf-8` don’t matter. GitHub raw links don’t work: they arrive as `text/plain`.',
   'docs.error.shape':
-    'The file arrived, but its content does not follow the spec. The message after the code says what is wrong.',
+    'The file arrived, but its content does not follow the v3 spec. The message after the code says what is wrong.',
   'docs.msgTable': 'ADDON_FETCH_INVALID_MANIFEST messages',
   'docs.colMessage': 'Message',
   'docs.colFix': 'What it means',
   'docs.msg.json': 'The text is not JSON or is not UTF-8. Check commas and quotes.',
   'docs.msg.object': 'The JSON must be an object `{ }`, not a list or a bare string.',
   'docs.msg.missing':
-    '`id`, `name` or `version` is missing, empty or not a string. The message says which.',
-  'docs.msg.catalogs': '`catalogs` is missing, not a list, or empty.',
+    '`id`, `name` or `version` is missing, empty, not a string, or longer than 2048 characters. The message says which.',
+  'docs.msg.catalogs':
+    '`catalogs` is not a list. It may be empty or absent for a stream-only addon.',
   'docs.msg.catalogsMany': 'There are more than 16 catalogs.',
   'docs.msg.entry': 'Every item in `catalogs` must be an object.',
   'docs.msg.entryMissing':
-    'In a catalog, `type`, `id` or `name` is missing, empty, not a string, or longer than 512 characters. The message says which.',
-  'docs.msg.resources': '`resources` is missing, not a list, or empty.',
+    'In a catalog, `type`, `id` or `name` is missing, empty, not a string, or longer than 512 characters. `type` must be `"book"`; other types contribute nothing.',
+  'docs.msg.resources':
+    '`resources` is missing, not a list, or empty. An addon must declare at least one resource.',
   'docs.msg.resourcesMany': 'There are more than 16 resources.',
   'docs.msg.resource':
-    'An item in `resources` is empty, not a string, or longer than 64 characters.',
+    'An item in `resources` is neither a string nor an object; the v3 shape is `{ name, types?, idPrefixes? }`.',
   'docs.msg.endpoint':
     '`searchUrl`, `detailsUrl` or `resolveUrl` is empty, `null`, not a string, or longer than 2048 characters. The message does not say which.',
   'docs.msg.endpointHttps':
@@ -296,12 +299,51 @@ export const messagesEn = {
     'The validator checks the file, not whether the addon works. You need to check this yourself:',
   'docs.manualUrlsTitle': 'The URLs respond',
   'docs.manualUrlsSub':
-    'The validator does not open them, and a typo such as `{querry}` also passes. Install the addon in NEXO with its URL, search for a book and open its details.',
+    'The validator does not fetch resource URLs, and a typo such as `{serach}` in a template also passes. Install the addon in NEXO with its URL, search for a book and open its details.',
   'docs.manualNamesTitle': 'The values are spelled correctly',
-  'docs.manualNamesSub': '`type`, `resources` and `capabilities` accept any text, typos included.',
+  'docs.manualNamesSub':
+    '`id`, `name` and `version` are not cross-checked against the directory, and unknown top-level fields are ignored. Check that `types` names `book`, every catalog declares type `book`, and resource names are `catalog`, `meta` or `stream`; typos there fail parsing or contribute nothing.',
   'docs.manualVersionTitle': 'The id and version are right',
   'docs.manualVersionSub':
     'The validator does not check whether the `id` is already in the catalog or whether you raised `version` since the last release.',
+  'submit.fieldTemplates':
+    'Only needed when your API cannot serve the protocol routes: `nexo.templates` maps `catalog`, `meta` and `stream` to HTTPS templates using `{search}`, `{skip}`, `{genre}`, `{lang}` and `{id}`, and `nexo.shape` names the response adapter (`raw`, `gutendex`, `openlibrary` or `legacy-v2`).',
+  'docs.v3Title': 'Manifest v3 at a glance',
+  'docs.v3Summary1':
+    'types is required and holds "book". Other declared types install successfully and contribute nothing.',
+  'docs.v3Summary2':
+    'catalogs holds {type: "book", id, name} entries and may be empty for a stream-only addon. extra declares search, skip, genre and lang.',
+  'docs.v3Summary3':
+    'resources is required and names catalog, meta, stream or subtitles. A stream addon asks for consent before any fetch.',
+  'docs.v3Summary4':
+    'An API that cannot serve these routes uses nexo.templates for the URL and a nexo.shape for the response.',
+  'docs.v3DocCta': 'Read the full protocol',
+  'docs.field.types':
+    'Required and non-empty. Must contain `"book"`; other declared types install but contribute nothing. Reserved types (`audiobook`, `comic`) are rejected with `ADDON_FETCH_UNSUPPORTED_TYPE`.',
+  'docs.field.nexo':
+    'NEXO-only extension of at most 8 KB: `license` for the directory, `homepage`, and `templates` plus `shape` for APIs that cannot serve the protocol routes.',
+  'docs.field.idPrefixes':
+    'Id prefixes used for provenance, such as `gutenberg:`, `openlibrary:` or `archive:`.',
+  'docs.field.description': 'Optional description shown alongside the addon.',
+  'docs.limit.resources': '1 to 16 resources. Resource names up to 2048 characters',
+  'docs.limit.nexo': 'Object of at most 8 KB (8192 characters)',
+  'docs.error.unsupportedType':
+    'The manifest declares a reserved type (`audiobook` or `comic`) that NEXO does not implement yet. Declare `types: ["book"]`; other types install but contribute nothing, and a reserved one is rejected outright.',
+  'docs.msg.types': '`types` is missing, not a list, or empty.',
+  'docs.msg.typesMany': 'There are more than 16 types.',
+  'docs.msg.typeReserved':
+    'A type is `audiobook` or `comic`, reserved for future protocol revisions and rejected at install.',
+  'docs.msg.extra':
+    'A catalog’s `extra` is not a list or has more than 8 entries. Unknown extra names are dropped.',
+  'docs.msg.extraEntry':
+    'An `extra` entry is not an object, has a blank or missing `name`, or its `isRequired` is not a boolean.',
+  'docs.msg.metaPair':
+    'The manifest declares catalogs but no `meta` resource, so the books it lists would have no detail view. Add `{ "name": "meta", "types": ["book"] }` to `resources`.',
+  'docs.msg.nexo': '`nexo` is not an object or its JSON exceeds 8192 characters.',
+  'docs.msg.nexoShape':
+    '`nexo.shape` is not one of `raw`, `gutendex`, `openlibrary` or `legacy-v2`.',
+  'docs.msg.template':
+    'A value in `nexo.templates` is not an HTTPS URL of at most 2048 characters, or there are more than 16 templates.',
   'notFound.title': 'Page not found',
   'notFound.subtitle':
     'The address has a mistake or the page no longer exists. If you were looking for an addon, it may no longer be in the catalog.',

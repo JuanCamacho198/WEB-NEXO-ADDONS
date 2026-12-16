@@ -48,7 +48,7 @@ const searchable = [
   data-search={searchable}
   data-cat={addon.category}
   data-langs={addon.languages.join(',')}
-  data-resources={addon.resources.join(',')}
+  data-resources={addon.resources.map((r) => r.name).join(',')}
   data-updated={addon.updatedAt}
   class:list={[
     'group relative grid grid-cols-[2.5rem_minmax(0,1fr)] gap-x-4 border-t sm:grid-cols-[3rem_minmax(0,1fr)] sm:gap-x-6',
@@ -116,7 +116,7 @@ const searchable = [
         <dt class="sr-only">{t(locale, 'catalog.filter.languages')}</dt>
         <dd>{languages}</dd>
       </div>
-      {addon.resources.includes('book-details') && (
+      {addon.resources.some((r) => r.name === 'meta') && (
         <div>
           <dt class="sr-only">{t(locale, 'catalog.filter.caps')}</dt>
           <dd>{t(locale, 'catalog.filter.capDetails')}</dd>

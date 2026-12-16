@@ -12,12 +12,13 @@ export interface Props {
 const { locale } = Astro.props;
 
 const docsHref = locale === 'es' ? '/docs' : '/en/docs';
+const protocolDocHref = 'https://github.com/JuanCamacho198/NEXO/blob/main/docs/addon-protocol.md';
 const FORM_URL =
   'https://github.com/JuanCamacho198/WEB-NEXO-ADDONS/issues/new?template=addon-submission.yml';
 
 const fields = [
-  { name: 'searchUrl', desc: t(locale, 'submit.fieldSearchUrl') },
-  { name: 'license', desc: t(locale, 'submit.fieldLicense') },
+  { name: 'nexo.license', desc: t(locale, 'submit.fieldLicense') },
+  { name: 'nexo.templates', desc: t(locale, 'submit.fieldTemplates') },
 ];
 
 const checks = [
@@ -76,6 +77,9 @@ const row = 'border-t border-border-subtle py-4 first:border-t-0 first:pt-0';
         </dl>
         <a href={docsHref} class={`mt-3 ${quietLink}`}>
           {t(locale, 'submit.docsCta')}
+        </a>
+        <a href={protocolDocHref} class={`mt-3 ml-4 ${quietLink}`}>
+          {t(locale, 'docs.v3DocCta')}
         </a>
       </Fragment>
     </SubmitStep>

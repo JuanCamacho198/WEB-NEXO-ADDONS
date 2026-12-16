@@ -21,26 +21,38 @@ const groups = [
     fields: {
       id,
       name,
-      version: '1.0.0',
-      catalogs: [{ type: 'book-catalog', id, name }],
-      resources: ['search', 'book-details'],
+      version: '3.0.0',
+      types: ['book'],
+      catalogs: [
+        {
+          type: 'book',
+          id,
+          name,
+          extra: [
+            { name: 'search', isRequired: false },
+            { name: 'skip', isRequired: false },
+          ],
+        },
+      ],
+      resources: [
+        { name: 'catalog', types: ['book'] },
+        { name: 'meta', types: ['book'] },
+      ],
     },
   },
   {
     title: t(locale, 'docs.needed'),
     reason: t(locale, 'docs.neededWhy'),
     fields: {
-      searchUrl: 'https://example.com/search?q={query}&p={page}',
-      license: 'CC0-1.0',
+      nexo: { license: 'CC0-1.0' },
     },
   },
   {
     title: t(locale, 'docs.optional'),
     reason: t(locale, 'docs.optionalWhy'),
     fields: {
-      detailsUrl: 'https://example.com/books/{bookId}',
-      resolveUrl: 'https://example.com/read?isbn={isbn}&title={title}',
-      capabilities: ['resolve'],
+      idPrefixes: ['gutenberg:'],
+      description: 'A free public-domain ebook catalog.',
     },
   },
 ];

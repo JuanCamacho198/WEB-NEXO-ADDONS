@@ -5,7 +5,7 @@ import DetailInstall from '@/components/DetailInstall.astro';
 import JsonCode from '@/components/JsonCode.astro';
 import { spines } from '@/components/spines';
 import { pageTitle, quietLink, sectionTitle, solidButton } from '@/components/styles';
-import { ADDONS, addonDetailHref, catalogHref, type AddonSeed } from '@/data/addons';
+import { ADDONS, addonDetailHref, catalogHref, toManifestV3, type AddonSeed } from '@/data/addons';
 import { t, type UiLocale } from '@/i18n';
 import type { UiKey } from '@/i18n/ui.en';
 
@@ -62,8 +62,8 @@ const updatedOn = new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeZon
   new Date(addon.updatedAt),
 );
 
-// `search` is left out on purpose: the manifest can declare it for a source
-// that cannot be searched by title. The description says what the reader gets.
+// `catalog` is left out on purpose: every entry in the registry lists books.
+// The description says what the reader gets.
 const facts = [
   {
     label: t(locale, 'catalog.filter.categories'),
@@ -73,7 +73,7 @@ const facts = [
   ...(catalogNames.length > 0
     ? [{ label: t(locale, 'detail.includes'), value: catalogNames.join(', ') }]
     : []),
-  ...(!planned && addon.resources.includes('book-details')
+  ...(!planned && addon.resources.some((r) => r.name === 'meta')
     ? [{ label: t(locale, 'catalog.filter.caps'), value: t(locale, 'catalog.filter.capDetails') }]
     : []),
   {
@@ -87,17 +87,7 @@ const others = ADDONS.filter((a) => a.availability !== 'planned' && a.id !== add
   .sort((a, b) => Number(b.category === addon.category) - Number(a.category === addon.category))
   .slice(0, OTHER_ADDONS);
 
-const manifestJson = JSON.stringify(
-  {
-    id: addon.id,
-    name: addon.name,
-    version: addon.version,
-    catalogs: addon.catalogs,
-    resources: addon.resources,
-  },
-  null,
-  2,
-);
+const manifestJson = JSON.stringify(toManifestV3(addon), null, 2);
 
 const row = 'grid gap-x-8 gap-y-5 md:grid-cols-2 lg:gap-x-16';
 ---

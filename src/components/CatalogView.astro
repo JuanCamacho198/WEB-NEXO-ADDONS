@@ -516,6 +516,12 @@ const control =
   });
 
   const params = new URLSearchParams(location.search);
+  // Map retired v2 capability names in old links onto their v3 resources.
+  const CAP_ALIASES = { search: 'catalog', 'book-details': 'meta' };
+  const capValues = (params.get('cap') ?? '')
+    .split(',')
+    .map((value) => CAP_ALIASES[value] ?? value);
+  if (capValues.some((value) => value.length > 0)) params.set('cap', capValues.join(','));
   for (const input of inputs) {
     const values = (params.get(input.dataset.facet) ?? '').split(',');
     input.checked =

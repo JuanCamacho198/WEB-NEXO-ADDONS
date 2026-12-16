@@ -31,6 +31,12 @@ const groups = [
         limit: t(locale, 'docs.limit.text'),
       },
       {
+        name: 'types',
+        type: 'string[]',
+        desc: t(locale, 'docs.field.types'),
+        limit: t(locale, 'docs.limit.list'),
+      },
+      {
         name: 'catalogs',
         type: 'object[]',
         desc: t(locale, 'docs.field.catalogs'),
@@ -38,9 +44,9 @@ const groups = [
       },
       {
         name: 'resources',
-        type: 'string[]',
+        type: 'object[]',
         desc: t(locale, 'docs.field.resources'),
-        limit: t(locale, 'docs.limit.list'),
+        limit: t(locale, 'docs.limit.resources'),
       },
     ],
   },
@@ -48,17 +54,10 @@ const groups = [
     title: t(locale, 'docs.needed'),
     fields: [
       {
-        name: 'searchUrl',
-        type: 'string',
-        desc: t(locale, 'docs.field.searchUrl'),
-        hasResponse: true,
-        limit: t(locale, 'docs.limit.url'),
-      },
-      {
-        name: 'license',
-        type: 'string',
-        desc: t(locale, 'docs.field.license'),
-        limit: t(locale, 'docs.limit.license'),
+        name: 'nexo',
+        type: 'object',
+        desc: t(locale, 'docs.field.nexo'),
+        limit: t(locale, 'docs.limit.nexo'),
       },
     ],
   },
@@ -66,24 +65,16 @@ const groups = [
     title: t(locale, 'docs.optional'),
     fields: [
       {
-        name: 'detailsUrl',
-        type: 'string',
-        desc: t(locale, 'docs.field.detailsUrl'),
-        hasResponse: true,
-        limit: t(locale, 'docs.limit.url'),
-      },
-      {
-        name: 'resolveUrl',
-        type: 'string',
-        desc: t(locale, 'docs.field.resolveUrl'),
-        hasResponse: true,
-        limit: t(locale, 'docs.limit.url'),
-      },
-      {
-        name: 'capabilities',
+        name: 'idPrefixes',
         type: 'string[]',
-        desc: t(locale, 'docs.field.capabilities'),
+        desc: t(locale, 'docs.field.idPrefixes'),
         limit: t(locale, 'docs.limit.list'),
+      },
+      {
+        name: 'description',
+        type: 'string',
+        desc: t(locale, 'docs.field.description'),
+        limit: t(locale, 'docs.limit.text'),
       },
     ],
   },
@@ -148,15 +139,6 @@ const head = 'pb-3 pr-6 text-sm font-normal text-text-muted';
             class="py-3 pr-6 leading-relaxed text-text-secondary max-md:block max-md:py-0 max-md:pr-0"
           >
             <DocsText text={field.desc} />
-            {field.hasResponse && (
-              <a
-                href={`#response-${field.name}`}
-                class="flex min-h-11 w-fit items-center rounded-sm underline decoration-text-muted underline-offset-4 outline-accent transition-colors hover:text-text-primary hover:decoration-accent focus-visible:outline-2 focus-visible:outline-offset-2 active:text-accent md:min-h-9"
-              >
-                {t(locale, 'docs.responseLink')}
-                <span class="sr-only">{`: ${field.name}`}</span>
-              </a>
-            )}
           </td>
           <td
             role="cell"

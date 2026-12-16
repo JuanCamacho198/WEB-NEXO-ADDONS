@@ -9,45 +9,42 @@ export interface Props {
 
 const { locale } = Astro.props;
 
-// The validator never sees these payloads. The format comes from the parsers in
-// the NEXO app: AddonCatalogProvider.ts (desktop-v0.8.4) and
-// AddonCatalogProvider.kt (android-v0.8.0), which agree.
-const searchExample = `{
-  "totalCount": 1,
-  "results": [
+const catalogExample = `{
+  "metas": [
     {
-      "id": "42",
-      "title": "Example Title",
+      "id": "gutenberg:42",
+      "type": "book",
+      "name": "Example Title",
       "authors": ["Example Author"],
       "languages": ["en"],
       "subjects": ["Fiction"],
-      "coverUrl": "https://example.com/42.jpg",
-      "downloadUrl": "https://example.com/42.epub"
+      "poster": "https://example.com/42.jpg"
     }
   ]
 }`;
-const resolveExample = `{
-  "results": [
+const streamExample = `{
+  "streams": [
     {
-      "accessType": "free",
-      "license": "CC0-1.0",
-      "readUrl": "https://example.com/read/42",
-      "downloadUrl": "https://example.com/42.epub"
+      "url": "https://example.com/42.epub",
+      "behaviorHints": {
+        "accessType": "public-domain",
+        "format": "epub"
+      }
     }
   ]
 }`;
 
 const responses = [
   {
-    field: 'searchUrl',
+    field: 'catalog',
     paragraphs: [t(locale, 'docs.response.search'), t(locale, 'docs.response.searchTotal')],
-    example: searchExample,
+    example: catalogExample,
   },
-  { field: 'detailsUrl', paragraphs: [t(locale, 'docs.response.details')] },
+  { field: 'meta', paragraphs: [t(locale, 'docs.response.details')] },
   {
-    field: 'resolveUrl',
+    field: 'stream',
     paragraphs: [t(locale, 'docs.response.resolve'), t(locale, 'docs.response.resolveAccess')],
-    example: resolveExample,
+    example: streamExample,
   },
 ];
 ---
