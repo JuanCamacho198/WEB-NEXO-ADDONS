@@ -1,4 +1,6 @@
 ---
+import SubmitStep from '@/components/SubmitStep.astro';
+import SubmitTemplate from '@/components/SubmitTemplate.astro';
 import { t, type UiLocale } from '@/i18n';
 
 export interface Props {
@@ -8,124 +10,127 @@ export interface Props {
 const { locale } = Astro.props;
 
 const docsHref = locale === 'es' ? '/docs' : '/en/docs';
-const contribHref = 'https://github.com/JuanCamacho198/NEXO/blob/main/CONTRIBUTING.md';
-const issueHref =
+const FORM_URL =
   'https://github.com/JuanCamacho198/WEB-NEXO-ADDONS/issues/new?template=addon-submission.yml';
 
-const steps = [
-  { title: t(locale, 'submit.step1Title'), sub: t(locale, 'submit.step1Sub') },
-  { title: t(locale, 'submit.step2Title'), sub: t(locale, 'submit.step2Sub') },
-  { title: t(locale, 'submit.step3Title'), sub: t(locale, 'submit.step3Sub') },
-  { title: t(locale, 'submit.step4Title'), sub: t(locale, 'submit.step4Sub') },
+const fields = [
+  { name: 'searchUrl', desc: t(locale, 'submit.fieldSearchUrl') },
+  { name: 'license', desc: t(locale, 'submit.fieldLicense') },
 ];
 
-const templateJson = JSON.stringify(
-  {
-    id: 'mi-addon',
-    name: 'Mi Addon',
-    version: '1.0.0',
-    catalogs: [{ type: 'book-catalog', id: 'mi-addon', name: 'Mi Addon' }],
-    resources: ['search'],
-  },
-  null,
-  2,
-);
+const checks = [
+  { title: t(locale, 'submit.checkHttpsTitle'), sub: t(locale, 'submit.checkHttpsSub') },
+  { title: t(locale, 'submit.checkPublicTitle'), sub: t(locale, 'submit.checkPublicSub') },
+  { title: t(locale, 'submit.checkJsonTitle'), sub: t(locale, 'submit.checkJsonSub') },
+  { title: t(locale, 'submit.checkSizeTitle'), sub: t(locale, 'submit.checkSizeSub') },
+];
+
+const needs = [
+  t(locale, 'submit.needUrl'),
+  t(locale, 'submit.needName'),
+  t(locale, 'submit.needDescription'),
+  t(locale, 'submit.needCategory'),
+];
+
+const next = [
+  { title: t(locale, 'submit.nextCheckTitle'), sub: t(locale, 'submit.nextCheckSub') },
+  { title: t(locale, 'submit.nextReviewTitle'), sub: t(locale, 'submit.nextReviewSub') },
+  { title: t(locale, 'submit.nextListedTitle'), sub: t(locale, 'submit.nextListedSub') },
+];
+
+const body = 'mt-3 max-w-prose leading-relaxed text-pretty text-text-secondary';
+const quietLink =
+  'inline-flex min-h-11 items-center rounded-sm text-text-secondary underline decoration-text-muted underline-offset-4 outline-accent transition-colors hover:text-text-primary hover:decoration-accent focus-visible:outline-2 focus-visible:outline-offset-2 active:text-accent';
+const row = 'border-t border-border-subtle py-4 first:border-t-0 first:pt-0';
 ---
 
-<div class="mx-auto flex max-w-6xl flex-col gap-16 px-4 py-12" data-submit-root>
-  <section class="flex flex-col items-center gap-6 py-8 text-center">
-    <span class="inline-flex items-center rounded-full border border-border-subtle bg-surface-1 px-4 py-1.5 font-sans text-xs font-semibold uppercase tracking-widest text-text-secondary">
-      {t(locale, 'submit.badge')}
-    </span>
-    <h1 class="max-w-3xl font-serif text-5xl font-bold text-text-primary">
-      {t(locale, 'submit.title')}
-    </h1>
-    <p class="max-w-2xl text-lg text-text-secondary">{t(locale, 'submit.subtitle')}</p>
-  </section>
+<div class="mx-auto max-w-6xl px-4 pt-10 pb-20 md:pt-14 lg:pb-28">
+  <h1 class="font-serif text-4xl leading-none font-bold tracking-tight text-balance text-text-primary sm:text-5xl lg:text-6xl">
+    {t(locale, 'submit.title')}
+  </h1>
+  <p class="mt-4 max-w-prose text-base leading-relaxed text-pretty text-text-secondary lg:text-lg">
+    {t(locale, 'submit.subtitle')}
+  </p>
+  <a href="#submit-send" class={`mt-2 ${quietLink}`}>
+    {t(locale, 'submit.skipToForm')}
+  </a>
 
-  <section class="flex flex-col gap-6">
-    <ol class="grid grid-cols-1 gap-4 md:grid-cols-2">
-      {steps.map((s, i) => (
-        <li class="rounded-xl border border-border-subtle bg-surface-1 p-5">
-          <p class="font-mono text-sm text-accent">{String(i + 1).padStart(2, '0')}</p>
-          <h2 class="mt-2 font-sans text-base font-semibold text-text-primary">{s.title}</h2>
-          <p class="mt-1 text-sm text-text-secondary">{s.sub}</p>
+  <ol class="mt-8 lg:mt-10">
+    <SubmitStep
+      n={1}
+      id="submit-prepare"
+      title={t(locale, 'submit.prepareTitle')}
+      spine="bg-text-primary"
+    >
+      <p class={body}>{t(locale, 'submit.prepareSub')}</p>
+      <SubmitTemplate slot="work" locale={locale} />
+      <Fragment slot="notes">
+        <p class="max-w-prose leading-relaxed text-text-secondary">
+          {t(locale, 'submit.fieldsIntro')}
+        </p>
+        <dl class="mt-4 grid gap-4">
+          {fields.map((field) => (
+            <div>
+              <dt class="font-mono text-sm text-text-primary">{field.name}</dt>
+              <dd class="mt-1 max-w-prose leading-relaxed text-text-secondary">{field.desc}</dd>
+            </div>
+          ))}
+        </dl>
+        <a href={docsHref} class={`mt-3 ${quietLink}`}>
+          {t(locale, 'submit.docsCta')}
+        </a>
+      </Fragment>
+    </SubmitStep>
+
+    <SubmitStep n={2} id="submit-host" title={t(locale, 'submit.hostTitle')} spine="bg-accent-soft">
+      <p class={body}>{t(locale, 'submit.hostSub')}</p>
+      <dl slot="work">
+        {checks.map((check) => (
+          <div class={`grid gap-x-6 gap-y-1 sm:grid-cols-[10rem_minmax(0,1fr)] ${row}`}>
+            <dt class="leading-relaxed font-semibold text-text-primary">{check.title}</dt>
+            <dd class="leading-relaxed text-text-secondary">{check.sub}</dd>
+          </div>
+        ))}
+      </dl>
+    </SubmitStep>
+
+    <SubmitStep n={3} id="submit-send" title={t(locale, 'submit.sendTitle')} spine="bg-accent">
+      <p class={body}>{t(locale, 'submit.sendSub')}</p>
+      <p class={body}>{t(locale, 'submit.sendConfirm')}</p>
+      <Fragment slot="work">
+        <h3 class="font-semibold text-text-primary">{t(locale, 'submit.needsTitle')}</h3>
+        <ul class="mt-4">
+          {needs.map((need) => (
+            <li class={`leading-relaxed text-text-secondary ${row}`}>{need}</li>
+          ))}
+        </ul>
+        <a
+          href={FORM_URL}
+          class="mt-4 inline-flex min-h-12 w-full items-center justify-center rounded-lg bg-accent px-7 text-base font-semibold text-accent-ink outline-accent transition hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-offset-4 active:translate-y-px active:bg-accent sm:w-auto"
+        >
+          {t(locale, 'submit.formCta')}
+        </a>
+      </Fragment>
+    </SubmitStep>
+  </ol>
+
+  <section
+    aria-labelledby="submit-next"
+    class="grid gap-x-16 gap-y-6 border-t border-border-subtle pt-10 lg:grid-cols-2 lg:pt-14"
+  >
+    <h2
+      id="submit-next"
+      class="font-serif text-2xl leading-tight font-bold tracking-tight text-balance text-text-primary lg:text-3xl"
+    >
+      {t(locale, 'submit.nextTitle')}
+    </h2>
+    <ol>
+      {next.map((item) => (
+        <li class={row}>
+          <h3 class="font-semibold text-text-primary">{item.title}</h3>
+          <p class="mt-1 max-w-prose leading-relaxed text-pretty text-text-secondary">{item.sub}</p>
         </li>
       ))}
     </ol>
-    <div class="flex flex-col items-start gap-3">
-      <a
-        href={issueHref}
-        class="inline-flex items-center gap-2 rounded-lg bg-accent px-6 py-2.5 font-sans text-sm font-semibold text-accent-ink transition hover:brightness-110"
-      >
-        {t(locale, 'submit.issueCta')}
-      </a>
-    </div>
-  </section>
-
-  <section class="rounded-xl border border-border-subtle bg-surface-1 p-5">
-    <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
-      <div>
-        <h2 class="font-sans text-base font-semibold text-text-primary">
-          {t(locale, 'submit.templateTitle')}
-        </h2>
-        <p class="mt-1 text-sm text-text-secondary">{t(locale, 'submit.templateDesc')}</p>
-      </div>
-      <button
-        data-copy={templateJson}
-        class="inline-flex items-center gap-2 rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-accent-ink transition hover:brightness-110"
-      >
-        {t(locale, 'submit.copyButton')}
-      </button>
-    </div>
-    <p class="mb-2 font-mono text-xs text-text-muted">{t(locale, 'submit.templateFile')}</p>
-    <pre class="overflow-x-auto rounded-lg bg-surface-0 p-4 font-mono text-xs leading-relaxed text-text-secondary">{templateJson}</pre>
-    <p data-copied hidden class="mt-2 text-xs text-emerald-400">
-      {t(locale, 'submit.copied')}
-    </p>
-  </section>
-
-  <section class="flex flex-col items-center gap-3 text-center">
-    <p class="max-w-2xl text-sm text-text-secondary">{t(locale, 'submit.installNote')}</p>
-    <div class="flex flex-col gap-3 sm:flex-row">
-      <a
-        href={docsHref}
-        class="rounded-lg bg-accent px-6 py-2.5 font-sans text-sm font-semibold text-accent-ink transition hover:brightness-110"
-      >
-        {t(locale, 'submit.docsCta')}
-      </a>
-      <a
-        href={contribHref}
-        class="rounded-lg border border-border-subtle px-6 py-2.5 font-sans text-sm font-semibold text-text-primary transition hover:border-accent hover:text-accent"
-      >
-        {t(locale, 'submit.contribGuideCta')}
-      </a>
-    </div>
   </section>
 </div>
-
-<script>
-  const root = document.querySelector('[data-submit-root]');
-  if (root) {
-    const done = root.querySelector('[data-copied]') as HTMLElement | null;
-    root.querySelectorAll('[data-copy]').forEach((btn) => {
-      btn.addEventListener('click', async () => {
-        const text = btn.getAttribute('data-copy') ?? '';
-        try {
-          await navigator.clipboard.writeText(text);
-        } catch {
-          const ta = document.createElement('textarea');
-          ta.value = text;
-          document.body.appendChild(ta);
-          ta.select();
-          document.execCommand('copy');
-          ta.remove();
-        }
-        if (done) {
-          done.hidden = false;
-          setTimeout(() => (done.hidden = true), 2000);
-        }
-      });
-    });
-  }
-</script>

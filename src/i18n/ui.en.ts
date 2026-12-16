@@ -129,33 +129,60 @@ export const messagesEn = {
   'home.footerCommunity': 'Community',
   'home.footerCopy': '© 2025 NEXO Addons · Made by the community, for the community',
   'home.footerPrivacy': 'No cookies · No tracking',
-  'submit.badge': 'CONTRIBUTE',
-  'submit.title': 'Publish your addon',
+  'submit.title': 'Publish an addon',
   'submit.subtitle':
-    'Publishing an addon means proposing its manifest: host it at an HTTPS URL, open a submission issue from the template, pass automated validation, and wait for maintainer review. Some addons already come built into NEXO, others are in the works, and community addons install by URL from the app.',
-  'submit.step1Title': 'Host the manifest',
-  'submit.step1Sub':
-    'Serve the manifest JSON at a public URL over HTTPS. It must be served as application/json and stay within 64 KB.',
-  'submit.step2Title': 'Open a submission issue',
-  'submit.step2Sub':
-    'Use the pre-filled template link to open a submission issue with the manifest URL, the name, the Spanish and English descriptions, and the category.',
-  'submit.step3Title': 'Pass automated validation',
-  'submit.step3Sub':
-    'Automated validation checks HTTPS, valid JSON up to 64 KB, and the manifest shape (id, name, version, catalogs, resources). An unreachable host is reported as advisory only: reachability never marks a manifest invalid.',
-  'submit.step4Title': 'Maintainer review',
-  'submit.step4Sub':
-    'A maintainer approves or declines the proposal. On approval the addon lands in addons.json and shows up in the catalog; there is no guaranteed timeline.',
-  'submit.issueCta': 'Open the submission issue',
-  'submit.installNote':
-    'Community addons install from the app with a nextpage://install?url=… link pointing at the HTTPS manifest URL.',
-  'submit.templateTitle': 'Starter template',
-  'submit.templateDesc':
-    'Copy the template: it is the exact minimal shape the validator enforces (id, name, version, catalogs, resources). The optional searchUrl, detailsUrl and resolveUrl endpoints are HTTPS-only with placeholders such as {query} or {bookId}, and capabilities is an optional list.',
-  'submit.templateFile': 'mi-addon.json',
+    'An addon is a JSON file that connects your book catalog to NEXO. You need an HTTPS site to host it on and a GitHub account to submit it.',
+  'submit.skipToForm': 'My file is already online: go to the submission',
+  'submit.prepareTitle': 'Prepare the manifest',
+  'submit.prepareSub':
+    'This is the file that describes your addon. Copy the template and replace the sample values with yours.',
+  'submit.fieldsIntro': 'The validator does not require these two fields, but you need them:',
+  'submit.fieldSearchUrl':
+    'The address where NEXO searches your catalog. On each search, {query} is replaced with the text and {page} with the page number. Without this field, the app finds no books.',
+  'submit.fieldLicense':
+    'The license of the books. It is shown on the addon’s page and cannot be blank.',
+  'submit.docsCta': 'Read the manifest spec',
+  'submit.templateId': 'my-addon',
+  'submit.templateName': 'My addon',
+  'submit.templateLicense': 'Write the license here',
+  'submit.download': 'Download',
   'submit.copyButton': 'Copy',
   'submit.copied': 'Copied',
-  'submit.docsCta': 'Read the manifest spec',
-  'submit.contribGuideCta': 'Contribution guide',
+  'submit.copiedStatus': 'Template copied',
+  'submit.copyFailed':
+    'Could not copy. The template is now selected: copy it with the keyboard or the menu.',
+  'submit.hostTitle': 'Host it at a public URL',
+  'submit.hostSub':
+    'Upload the file to your server or a static host. Choose a stable address: NEXO will use it to install the addon. Before you submit it, check these four points.',
+  'submit.checkHttpsTitle': 'HTTPS',
+  'submit.checkHttpsSub': 'The address starts with https://.',
+  'submit.checkPublicTitle': 'Public access',
+  'submit.checkPublicSub': 'It opens without signing in.',
+  'submit.checkJsonTitle': 'Served as JSON',
+  'submit.checkJsonSub':
+    'The content type is application/json or ends in +json. GitHub raw links do not work: they arrive as text/plain.',
+  'submit.checkSizeTitle': 'Up to 64 KB',
+  'submit.checkSizeSub': 'The file is no larger than that.',
+  'submit.sendTitle': 'Send it for review',
+  'submit.sendSub': 'You submit through a GitHub form that creates an issue with your proposal.',
+  'submit.sendConfirm':
+    'At the end you confirm that you are the author, or are submitting with the author’s knowledge, and that you take responsibility for the content the manifest points to.',
+  'submit.needsTitle': 'Have ready what the form asks for',
+  'submit.needUrl': 'The manifest URL.',
+  'submit.needName': 'The addon’s name and its author or owner.',
+  'submit.needDescription': 'A description of one or two sentences, in Spanish and in English.',
+  'submit.needCategory': 'The catalog’s category and languages.',
+  'submit.formCta': 'Open the form on GitHub',
+  'submit.nextTitle': 'What happens next',
+  'submit.nextCheckTitle': 'Automatic validation',
+  'submit.nextCheckSub':
+    'If the manifest fails, a comment on your issue explains why. Fix it and reply there so the validation can be repeated. If your server does not respond, the submission is on hold, not rejected.',
+  'submit.nextReviewTitle': 'Maintainer review',
+  'submit.nextReviewSub':
+    'If the manifest is valid, a pull request opens with your addon’s catalog entry. A maintainer reviews it and may accept or decline it. There is no guaranteed timeline.',
+  'submit.nextListedTitle': 'Listing in the catalog',
+  'submit.nextListedSub':
+    'If it is accepted, your addon appears in the catalog with the next site update. Anyone can then install it in NEXO with the manifest URL.',
   'docs.badge': 'DOCUMENTATION',
   'docs.title': 'Manifest spec',
   'docs.subtitle': 'Every addon is a JSON file that passes the local validator before publishing.',

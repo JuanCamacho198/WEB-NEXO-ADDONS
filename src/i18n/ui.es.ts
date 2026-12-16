@@ -133,33 +133,61 @@ export const messagesEs: Record<UiKey, string> = {
   'home.footerCommunity': 'Comunidad',
   'home.footerCopy': '© 2025 NEXO Addons · Hecho por la comunidad, para la comunidad',
   'home.footerPrivacy': 'Sin cookies · Sin rastreo',
-  'submit.badge': 'CONTRIBUIR',
-  'submit.title': 'Publica tu addon',
+  'submit.title': 'Publicar un addon',
   'submit.subtitle':
-    'Publicar un addon es proponer su manifiesto: alójalo en una URL HTTPS, abre un issue de envío con la plantilla, pasa la validación automática y espera la revisión de un mantenedor. Algunos addons ya vienen integrados en NEXO, otros están en preparación y los de la comunidad se instalan por URL desde la app.',
-  'submit.step1Title': 'Aloja el manifiesto',
-  'submit.step1Sub':
-    'Sirve el JSON del manifiesto en una URL pública con HTTPS. Debe servirse como application/json y no superar los 64 KB.',
-  'submit.step2Title': 'Abre un issue de envío',
-  'submit.step2Sub':
-    'Usa el enlace con la plantilla pre-rellenada para abrir un issue de envío con la URL del manifiesto, el nombre, la descripción en español e inglés y la categoría.',
-  'submit.step3Title': 'Pasa la validación automática',
-  'submit.step3Sub':
-    'La validación automática comprueba HTTPS, JSON válido de hasta 64 KB y la forma del manifiesto (id, name, version, catalogs, resources). Un servidor inalcanzable solo se informa como aviso: el alcance nunca marca un manifiesto como inválido.',
-  'submit.step4Title': 'Revisión del mantenedor',
-  'submit.step4Sub':
-    'Un mantenedor aprueba o rechaza la propuesta. Al aprobarse, el addon entra en addons.json y aparece en el catálogo; no hay plazos garantizados.',
-  'submit.issueCta': 'Abrir el issue de envío',
-  'submit.installNote':
-    'Los addons de la comunidad se instalan desde la app con un enlace nextpage://install?url=… que apunta a la URL HTTPS del manifiesto.',
-  'submit.templateTitle': 'Plantilla inicial',
-  'submit.templateDesc':
-    'Copia la plantilla: es la forma mínima exacta que exige el validador (id, name, version, catalogs, resources). Los endpoints opcionales searchUrl, detailsUrl y resolveUrl son solo HTTPS con variables como {query} o {bookId}, y capabilities es una lista opcional.',
-  'submit.templateFile': 'mi-addon.json',
+    'Un addon es un archivo JSON que conecta tu catálogo de libros con NEXO. Necesitas un sitio con HTTPS donde alojarlo y una cuenta de GitHub para enviarlo.',
+  'submit.skipToForm': 'Ya tengo el archivo en línea: ir al envío',
+  'submit.prepareTitle': 'Prepara el manifiesto',
+  'submit.prepareSub':
+    'Es el archivo que describe tu addon. Copia la plantilla y cambia los valores de ejemplo por los tuyos.',
+  'submit.fieldsIntro': 'El validador no exige estos dos campos, pero los necesitas:',
+  'submit.fieldSearchUrl':
+    'La dirección donde NEXO busca en tu catálogo. Al buscar, {query} se sustituye por el texto y {page} por el número de página. Sin este campo, la app no encuentra ningún libro.',
+  'submit.fieldLicense':
+    'La licencia de los libros. Se muestra en la ficha del addon y no puede quedar vacía.',
+  'submit.docsCta': 'Leer la spec del manifiesto',
+  'submit.templateId': 'mi-addon',
+  'submit.templateName': 'Mi addon',
+  'submit.templateLicense': 'Escribe aquí la licencia',
+  'submit.download': 'Descargar',
   'submit.copyButton': 'Copiar',
   'submit.copied': 'Copiado',
-  'submit.docsCta': 'Leer la spec del manifiesto',
-  'submit.contribGuideCta': 'Guía de contribución',
+  'submit.copiedStatus': 'Plantilla copiada',
+  'submit.copyFailed':
+    'No se pudo copiar. La plantilla ya está seleccionada: cópiala desde el teclado o el menú.',
+  'submit.hostTitle': 'Alójalo en una URL pública',
+  'submit.hostSub':
+    'Sube el archivo a tu servidor o a un hosting estático. Elige una dirección estable: es la que NEXO usará para instalar el addon. Antes de enviarla, comprueba estos cuatro puntos.',
+  'submit.checkHttpsTitle': 'HTTPS',
+  'submit.checkHttpsSub': 'La dirección empieza por https://.',
+  'submit.checkPublicTitle': 'Acceso público',
+  'submit.checkPublicSub': 'Se abre sin iniciar sesión.',
+  'submit.checkJsonTitle': 'Servido como JSON',
+  'submit.checkJsonSub':
+    'El content-type es application/json o termina en +json. Los enlaces raw de GitHub no sirven: llegan como text/plain.',
+  'submit.checkSizeTitle': 'Hasta 64 KB',
+  'submit.checkSizeSub': 'El archivo no supera ese tamaño.',
+  'submit.sendTitle': 'Envíalo a revisión',
+  'submit.sendSub':
+    'El envío es un formulario de GitHub, en inglés, que crea un issue con tu propuesta.',
+  'submit.sendConfirm':
+    'Al final confirmas que eres el autor, o que lo envías con su conocimiento, y que te haces responsable del contenido al que apunta el manifiesto.',
+  'submit.needsTitle': 'Ten a mano lo que pide el formulario',
+  'submit.needUrl': 'La URL del manifiesto.',
+  'submit.needName': 'El nombre del addon y su autor o responsable.',
+  'submit.needDescription': 'Una descripción de una o dos frases, en español y en inglés.',
+  'submit.needCategory': 'La categoría y los idiomas del catálogo.',
+  'submit.formCta': 'Abrir el formulario en GitHub',
+  'submit.nextTitle': 'Qué pasa después',
+  'submit.nextCheckTitle': 'Validación automática',
+  'submit.nextCheckSub':
+    'Si el manifiesto falla, un comentario en tu issue explica por qué. Corrígelo y avisa ahí mismo para repetir la validación. Si tu servidor no responde, el envío queda en espera, no rechazado.',
+  'submit.nextReviewTitle': 'Revisión de un mantenedor',
+  'submit.nextReviewSub':
+    'Si el manifiesto es válido, se abre un pull request con la ficha de tu addon. Un mantenedor lo revisa y puede aceptarlo o rechazarlo. No hay un plazo garantizado.',
+  'submit.nextListedTitle': 'Publicación en el catálogo',
+  'submit.nextListedSub':
+    'Si se acepta, tu addon aparece en el catálogo con la siguiente actualización del sitio. Cualquiera podrá instalarlo en NEXO con la URL del manifiesto.',
   'docs.badge': 'DOCUMENTACIÓN',
   'docs.title': 'Spec del manifiesto',
   'docs.subtitle': 'Todo addon es un archivo JSON que pasa el validador local antes de publicarse.',
