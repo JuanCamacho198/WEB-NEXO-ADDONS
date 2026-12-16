@@ -36,35 +36,35 @@
       }
     },
     {
-      "id": "openlibrary",
-      "name": "Open Library",
+      "id": "standard-ebooks",
+      "name": "Standard Ebooks",
       "version": "1.0.0",
-      "author": "Internet Archive",
-      "license": "Mixta abierta",
+      "author": "Standard Ebooks",
+      "license": "Dominio público",
       "languages": [
-        "multi"
+        "en"
       ],
-      "category": "bibliotecas",
+      "category": "dominio-publico",
       "kind": "builtin",
       "availability": "builtin",
-      "updatedAt": "2026-09-05",
+      "updatedAt": "2026-08-28",
       "description": {
-        "es": "Millones de fichas y portadas de la biblioteca abierta de Internet Archive.",
-        "en": "Millions of records and covers from the Internet Archive open library."
+        "es": "Las últimas ediciones de Standard Ebooks: clásicos en dominio público, en inglés y con un formato cuidado. No permite buscar por título.",
+        "en": "The latest Standard Ebooks editions: carefully formatted public-domain classics in English. It can't be searched by title."
       },
       "catalogs": [
         {
           "type": "book-catalog",
-          "id": "openlibrary",
-          "name": "Open Library"
+          "id": "standard-ebooks",
+          "name": "Standard Ebooks"
         }
       ],
       "resources": [
         "search"
       ],
       "detailUrl": {
-        "es": "https://nexo-addons.jcamachomolina503.workers.dev/catalogo/openlibrary",
-        "en": "https://nexo-addons.jcamachomolina503.workers.dev/en/catalog/openlibrary"
+        "es": "https://nexo-addons.jcamachomolina503.workers.dev/catalogo/standard-ebooks",
+        "en": "https://nexo-addons.jcamachomolina503.workers.dev/en/catalog/standard-ebooks"
       }
     }
   ]

@@ -84,7 +84,7 @@ export const messagesEn = {
   'detail.report': 'Problem with this addon? Report it.',
   'home.title': 'Extend your library',
   'home.subtitle':
-    'Each addon brings a book catalog into NEXO, the reading app for desktop and Android. Project Gutenberg and Open Library already work, and more sources are in the works.',
+    'Each addon brings a book catalog into NEXO, the reading app for desktop and Android. Project Gutenberg and Standard Ebooks already work, and more sources are in the works.',
   'home.catalogCta': 'Browse the catalog',
   'home.submitCta': 'Publish an addon',
   'home.shelfWorking': 'Working today',
@@ -125,7 +125,7 @@ export const messagesEn = {
   'submit.badge': 'CONTRIBUTE',
   'submit.title': 'Publish your addon',
   'submit.subtitle':
-    'Publishing an addon means proposing its manifest: host it at an HTTPS URL, open a submission issue from the template, pass automated validation, and wait for maintainer review. Two built-in addons already work, four more are in the works, and community addons install by URL from the app.',
+    'Publishing an addon means proposing its manifest: host it at an HTTPS URL, open a submission issue from the template, pass automated validation, and wait for maintainer review. Some addons already come built into NEXO, others are in the works, and community addons install by URL from the app.',
   'submit.step1Title': 'Host the manifest',
   'submit.step1Sub':
     'Serve the manifest JSON at a public URL over HTTPS. It must be served as application/json and stay within 64 KB.',

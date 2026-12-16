@@ -41,13 +41,8 @@ const REQUIRED_STRINGS = ['id', 'name', 'version', 'author', 'license', 'updated
 // catalog has NOT been proven to return results. Keeping them `planned` is the
 // load-bearing part of this spec: promoting one is a product decision that needs
 // evidence, not a data tidy-up. Flipping an entry here must fail loudly.
-const HOLLOW_MUST_STAY_PLANNED = [
-  'standard-ebooks',
-  'librivox',
-  'wikisource',
-  'faded-page',
-] as const;
-const PROVEN_MUST_STAY_BUILTIN = ['gutendex', 'openlibrary'] as const;
+const HOLLOW_MUST_STAY_PLANNED = ['librivox', 'wikisource', 'faded-page'] as const;
+const PROVEN_MUST_STAY_BUILTIN = ['gutendex', 'standard-ebooks'] as const;
 
 type RawAddon = Record<string, unknown>;
 

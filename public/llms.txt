@@ -12,7 +12,7 @@ ES (default locale, no prefix):
 - https://nexo-addons.jcamachomolina503.workers.dev/docs
 
 - https://nexo-addons.jcamachomolina503.workers.dev/catalogo/gutendex
-- https://nexo-addons.jcamachomolina503.workers.dev/catalogo/openlibrary
+- https://nexo-addons.jcamachomolina503.workers.dev/catalogo/standard-ebooks
 
 EN (under /en/):
 
@@ -22,14 +22,14 @@ EN (under /en/):
 - https://nexo-addons.jcamachomolina503.workers.dev/en/docs
 
 - https://nexo-addons.jcamachomolina503.workers.dev/en/catalog/gutendex
-- https://nexo-addons.jcamachomolina503.workers.dev/en/catalog/openlibrary
+- https://nexo-addons.jcamachomolina503.workers.dev/en/catalog/standard-ebooks
 
 ## Catalog
 
 Complete machine-readable catalog: https://nexo-addons.jcamachomolina503.workers.dev/catalog.json
 
 - Gutendex — Over 70,000 free ebooks from Project Gutenberg, with search and full details. — https://nexo-addons.jcamachomolina503.workers.dev/catalogo/gutendex
-- Open Library — Millions of records and covers from the Internet Archive open library. — https://nexo-addons.jcamachomolina503.workers.dev/catalogo/openlibrary
+- Standard Ebooks — The latest Standard Ebooks editions: carefully formatted public-domain classics in English. It can't be searched by title. — https://nexo-addons.jcamachomolina503.workers.dev/catalogo/standard-ebooks
 
 ## Contribute
 

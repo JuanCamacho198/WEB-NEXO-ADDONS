@@ -22,26 +22,6 @@
     }
   },
   {
-    "id": "openlibrary",
-    "name": "Open Library",
-    "version": "1.0.0",
-    "catalogs": [{ "type": "book-catalog", "id": "openlibrary", "name": "Open Library" }],
-    "resources": ["search"],
-    "author": "Internet Archive",
-    "license": "Mixta abierta",
-    "languages": ["multi"],
-    "category": "bibliotecas",
-    "kind": "builtin",
-    "availability": "builtin",
-    "updatedAt": "2026-09-05",
-    "icon": "library",
-    "installUrl": null,
-    "description": {
-      "es": "Millones de fichas y portadas de la biblioteca abierta de Internet Archive.",
-      "en": "Millions of records and covers from the Internet Archive open library."
-    }
-  },
-  {
     "id": "standard-ebooks",
     "name": "Standard Ebooks",
     "version": "1.0.0",
@@ -52,13 +32,13 @@
     "languages": ["en"],
     "category": "dominio-publico",
     "kind": "builtin",
-    "availability": "planned",
+    "availability": "builtin",
     "updatedAt": "2026-08-28",
     "icon": "sparkles",
     "installUrl": null,
     "description": {
-      "es": "Ediciones cuidadas y bien formateadas de clásicos en dominio público, en inglés.",
-      "en": "Carefully produced, well-formatted public-domain classics, in English."
+      "es": "Las últimas ediciones de Standard Ebooks: clásicos en dominio público, en inglés y con un formato cuidado. No permite buscar por título.",
+      "en": "The latest Standard Ebooks editions: carefully formatted public-domain classics in English. It can't be searched by title."
     }
   },
   {

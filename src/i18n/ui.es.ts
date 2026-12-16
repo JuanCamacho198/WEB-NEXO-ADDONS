@@ -87,7 +87,7 @@ export const messagesEs: Record<UiKey, string> = {
   'detail.report': '¿Problema con este addon? Repórtalo.',
   'home.title': 'Extiende tu biblioteca',
   'home.subtitle':
-    'Cada addon suma un catálogo de libros a NEXO, la app de lectura para escritorio y Android. Project Gutenberg y Open Library ya funcionan; hay más fuentes en preparación.',
+    'Cada addon suma un catálogo de libros a NEXO, la app de lectura para escritorio y Android. Project Gutenberg y Standard Ebooks ya funcionan; hay más fuentes en preparación.',
   'home.catalogCta': 'Explorar catálogo',
   'home.submitCta': 'Publicar un addon',
   'home.shelfWorking': 'Funcionan hoy',
@@ -129,7 +129,7 @@ export const messagesEs: Record<UiKey, string> = {
   'submit.badge': 'CONTRIBUIR',
   'submit.title': 'Publica tu addon',
   'submit.subtitle':
-    'Publicar un addon es proponer su manifiesto: alójalo en una URL HTTPS, abre un issue de envío con la plantilla, pasa la validación automática y espera la revisión de un mantenedor. Dos addons integrados ya funcionan, cuatro están en preparación y los de la comunidad se instalan por URL desde la app.',
+    'Publicar un addon es proponer su manifiesto: alójalo en una URL HTTPS, abre un issue de envío con la plantilla, pasa la validación automática y espera la revisión de un mantenedor. Algunos addons ya vienen integrados en NEXO, otros están en preparación y los de la comunidad se instalan por URL desde la app.',
   'submit.step1Title': 'Aloja el manifiesto',
   'submit.step1Sub':
     'Sirve el JSON del manifiesto en una URL pública con HTTPS. Debe servirse como application/json y no superar los 64 KB.',
