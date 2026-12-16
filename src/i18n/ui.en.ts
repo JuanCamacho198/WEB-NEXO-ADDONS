@@ -197,66 +197,128 @@ export const messagesEn = {
   'submit.nextListedTitle': 'Listing in the catalog',
   'submit.nextListedSub':
     'If it is accepted, your addon appears in the catalog with the next site update. Anyone can then install it in NEXO with the manifest URL.',
-  'docs.badge': 'DOCUMENTATION',
   'docs.title': 'Manifest spec',
-  'docs.subtitle': 'Every addon is a JSON file that passes the local validator before publishing.',
-  'docs.tableTitle': 'Manifest fields',
-  'docs.colField': 'FIELD',
-  'docs.colType': 'TYPE',
-  'docs.colRequired': 'REQUIRED',
-  'docs.colDesc': 'DESCRIPTION',
-  'docs.requiredYes': 'Yes',
-  'docs.requiredNo': 'No',
-  'docs.fieldDesc.id': 'Unique identifier, kebab-case. Eg: gutendex.',
-  'docs.fieldDesc.name': 'Human-visible addon name.',
-  'docs.fieldDesc.version': 'SemVer version. Bump it on every change.',
-  'docs.fieldDesc.catalogs': 'Entries {type, id, name}; non-empty, max 16.',
-  'docs.fieldDesc.resources': 'Resources such as search or book-details; non-empty, max 16.',
-  'docs.fieldDesc.searchUrl': 'Optional catalog endpoint template ({query}, {page}); HTTPS only.',
-  'docs.fieldDesc.detailsUrl': 'Optional detail endpoint template ({bookId}); HTTPS only.',
-  'docs.rulesTitle': 'Validation rules',
-  'docs.ruleSizeTitle': '64 KB max',
-  'docs.ruleSizeSub': 'The JSON must not exceed 64 KiB uncompressed.',
-  'docs.ruleContentTypeTitle': 'JSON content',
-  'docs.ruleContentTypeSub':
-    'The content-type must be application/json or end in +json; parameters are ignored.',
-  'docs.ruleParseTitle': 'Valid UTF-8 JSON',
-  'docs.ruleParseSub': 'The manifest must parse as UTF-8 JSON and be an object.',
-  'docs.ruleShapeTitle': 'Valid shape',
-  'docs.ruleShapeSub':
-    'Non-empty catalogs and resources (max 16 each); catalog fields up to 512 chars, resources up to 64, endpoints up to 2048.',
-  'docs.ruleOrderTitle': 'Fixed order',
-  'docs.ruleOrderSub': 'Validation runs in order: size, content-type, parse, then shape.',
-  'docs.ruleUnknownTitle': 'Unknown fields',
-  'docs.ruleUnknownSub': 'Unknown fields are ignored, they do not fail.',
-  'docs.checklistTitle': 'Publishing checklist',
-  'docs.ruleCodesTitle': 'Error codes',
-  'docs.ruleCodesSub':
-    'The validator returns stable codes: ADDON_FETCH_HTTPS_REQUIRED, ADDON_FETCH_TOO_LARGE, ADDON_FETCH_BAD_CONTENT_TYPE, ADDON_FETCH_INVALID_MANIFEST, ADDON_FETCH_NETWORK.',
-  'docs.check1': 'The JSON passes the local validator.',
-  'docs.check2': 'Endpoints respond and use HTTPS.',
-  'docs.check3': 'I tried search and detail in NEXO.',
-  'docs.check4': 'The description explains which sources it provides.',
-  'docs.check5': 'The version is bumped for updates.',
-  'docs.check6': 'The size stays within 64 KB.',
-  'docs.approvalTitle': 'Approval process',
-  'docs.approvalIntro':
-    'The pipeline is: submission issue → automated validation → pull request → human approval. Nothing is published without maintainer review.',
-  'docs.approvalGateHttps':
-    'HTTPS_REQUIRED: the manifest URL must use https. It is rejected before any network request.',
-  'docs.approvalGateSize':
-    'TOO_LARGE: the manifest exceeds 64 KB. Reading stops without buffering the full body.',
-  'docs.approvalGateType':
-    'BAD_CONTENT_TYPE: the content-type must be application/json or end in +json.',
-  'docs.approvalGateShape':
-    'INVALID_MANIFEST: the JSON does not parse as a UTF-8 object or misses the required shape (non-empty id, name, version, catalogs and resources; optional searchUrl, detailsUrl and resolveUrl are HTTPS-only up to 2048 chars; optional capabilities up to 16 entries).',
-  'docs.approvalNetwork':
-    'NETWORK: the manifest could not be reached (network error, timeout, or non-2xx HTTP). It is reported as advisory and never conflated with an invalid manifest.',
-  'docs.approvalLanding':
-    'On approval the addon lands in addons.json and installs from the app with nextpage://install?url=… pointing at the HTTPS manifest URL.',
-  'docs.approvalLicense':
-    'License and source are declared by the author in the manifest; reviewers do not verify them.',
-  'docs.approvalSubmitCta': 'Propose an addon',
+  'docs.subtitle':
+    'An addon is a manifest: a JSON file hosted at an HTTPS URL. Here are its fields, what your URLs must return, how to validate it, and what each error means.',
+  'docs.navAria': 'Sections of this page',
+  'docs.navExample': 'Example',
+  'docs.navFields': 'Fields',
+  'docs.navResponses': 'Responses',
+  'docs.navValidate': 'Validate',
+  'docs.navErrors': 'Errors',
+  'docs.navPublish': 'Publish',
+  'docs.copy': 'Copy',
+  'docs.copied': 'Copied',
+  'docs.copyFailed':
+    'Copying failed. The text is already selected: copy it with the keyboard or the menu.',
+  'docs.required': 'Required',
+  'docs.requiredWhy': 'Without them, the validator rejects the manifest.',
+  'docs.needed': 'Needed in practice',
+  'docs.neededWhy':
+    '`searchUrl` so NEXO can find your books, and `license` to enter the directory.',
+  'docs.optional': 'Optional',
+  'docs.optionalWhy': 'To provide each book’s details and reading links.',
+  'docs.exampleTitle': 'A complete manifest',
+  'docs.exampleIntro':
+    'Replace the values with yours and remove the optional fields you don’t use. Leave the variables in braces, such as `{query}`, as they are: NEXO fills them in on each request.',
+  'docs.exampleCopied': 'Manifest copied',
+  'docs.fieldsTitle': 'Fields',
+  'docs.fieldsIntro':
+    'If you don’t use an optional field, leave it out: an empty string or `null` fails validation. Fields not listed here are ignored, including inside `catalogs`.',
+  'docs.colField': 'Field',
+  'docs.colType': 'Type',
+  'docs.colDesc': 'Description',
+  'docs.colLimit': 'Limits',
+  'docs.field.id':
+    'Identifies the addon. By convention it is lowercase with hyphens, like `standard-ebooks`.',
+  'docs.field.name': 'The addon’s visible name.',
+  'docs.field.version': 'The addon’s version. By convention, SemVer: `1.0.0`.',
+  'docs.field.catalogs':
+    'The book catalogs it provides. Each one is an object with `type`, `id` and `name`, all three required. Addons in the directory use `book-catalog` as the `type`.',
+  'docs.field.resources':
+    'What the addon offers. Those in the directory use `search` for search and `book-details` for full details.',
+  'docs.field.searchUrl':
+    'Search URL. `{query}` is replaced with the search text and `{page}` with the page number. The validator does not require it, but NEXO finds no books without it.',
+  'docs.field.detailsUrl': 'URL of a book’s details. `{bookId}` is replaced with its `id`.',
+  'docs.field.resolveUrl':
+    'URL that provides links for reading a book. It accepts `{isbn}`, `{title}`, `{author}`, `{openLibraryId}` and `{googleBooksId}`.',
+  'docs.field.capabilities':
+    'What the addon can do. The only known value is `resolve`: include it if you use `resolveUrl`.',
+  'docs.field.license':
+    'License of the books. The validator does not require it, but the directory does: it takes it from here for the addon’s entry, and it can’t be blank.',
+  'docs.limit.text': 'Non-empty string',
+  'docs.limit.catalogs': '1 to 16 catalogs. Each string, 1 to 512 characters',
+  'docs.limit.list': '1 to 16 strings, 1 to 64 characters each',
+  'docs.limit.url': '`https://` URL of up to 2048 characters',
+  'docs.limit.license': 'Non-empty string. Not checked by the validator',
+  'docs.responseLink': 'What it must return',
+  'docs.responsesTitle': 'What your URLs return',
+  'docs.responsesIntro':
+    'The app checks this, not the validator. Each URL responds with a 2xx status and JSON of up to 64 KB. If the response does not match the format, NEXO discards all of it.',
+  'docs.response.search':
+    'An object with `results`, the list of books. Each book needs `id` and `title` as strings; the rest is optional. Links that do not start with `https://` are dropped.',
+  'docs.response.searchTotal':
+    'Send at most 32 books per response: NEXO drops the rest. If there are more pages, give the total number of results in `totalCount`: without it, NEXO does not ask for the next one.',
+  'docs.response.details':
+    'A single book, with the same fields as those in `results` for `searchUrl`. It also needs `id` and `title`.',
+  'docs.response.resolve':
+    'An object with `results`, the list of ways to read the book. `accessType` can be `free`, `buy` or `subscribe`, and `readUrl` opens outside the app.',
+  'docs.response.resolveAccess':
+    'NEXO only uses it if the user has given the addon permission. Downloading inside the app with `downloadUrl` is reserved for public domain books.',
+  'docs.validateTitle': 'Validate a manifest',
+  'docs.validateIntro':
+    'The validator downloads the manifest from its URL, so you need to host it first: it can’t read files on your computer. It lives in the NEXO repository and runs with Bun.',
+  'docs.validateCommand': 'Replace the last URL with yours',
+  'docs.validateCopied': 'Commands copied',
+  'docs.validatePassed': 'If it is valid, you see a summary',
+  'docs.validateFailed': 'If it fails, you see the code and the reason',
+  'docs.errorsTitle': 'Validator errors',
+  'docs.errorsIntro':
+    'Checks run in this order and stop at the first failure, so fixing one can reveal another.',
+  'docs.error.https':
+    'The manifest URL is not valid or does not start with `https://`. It is rejected without making any request.',
+  'docs.error.network':
+    'The connection failed, the server took more than 10 seconds, or it answered with a status other than 2xx. This says nothing about the manifest: check that the URL opens without signing in and validate again.',
+  'docs.error.size': 'The file is over 64 KB (65,536 bytes), counted uncompressed.',
+  'docs.error.type':
+    'The `Content-Type` header is missing or is not JSON. It must be `application/json` or end in `+json`; parameters such as `charset=utf-8` don’t matter. GitHub raw links don’t work: they arrive as `text/plain`.',
+  'docs.error.shape':
+    'The file arrived, but its content does not follow the spec. The message after the code says what is wrong.',
+  'docs.msgTable': 'ADDON_FETCH_INVALID_MANIFEST messages',
+  'docs.colMessage': 'Message',
+  'docs.colFix': 'What it means',
+  'docs.msg.json': 'The text is not JSON or is not UTF-8. Check commas and quotes.',
+  'docs.msg.object': 'The JSON must be an object `{ }`, not a list or a bare string.',
+  'docs.msg.missing':
+    '`id`, `name` or `version` is missing, empty or not a string. The message says which.',
+  'docs.msg.catalogs': '`catalogs` is missing, not a list, or empty.',
+  'docs.msg.catalogsMany': 'There are more than 16 catalogs.',
+  'docs.msg.entry': 'Every item in `catalogs` must be an object.',
+  'docs.msg.entryMissing':
+    'In a catalog, `type`, `id` or `name` is missing, empty, not a string, or longer than 512 characters. The message says which.',
+  'docs.msg.resources': '`resources` is missing, not a list, or empty.',
+  'docs.msg.resourcesMany': 'There are more than 16 resources.',
+  'docs.msg.resource':
+    'An item in `resources` is empty, not a string, or longer than 64 characters.',
+  'docs.msg.endpoint':
+    '`searchUrl`, `detailsUrl` or `resolveUrl` is empty, `null`, not a string, or longer than 2048 characters. The message does not say which.',
+  'docs.msg.endpointHttps':
+    'One of those three fields is not a valid URL or does not use `https://`. The message shows its value.',
+  'docs.msg.capabilities':
+    '`capabilities` is not a list, is empty, or has more than 16 items. If you don’t use it, leave it out.',
+  'docs.msg.capability':
+    'An item in `capabilities` is empty, not a string, or longer than 64 characters.',
+  'docs.publishTitle': 'Before you publish',
+  'docs.publishIntro':
+    'The validator checks the file, not whether the addon works. You need to check this yourself:',
+  'docs.manualUrlsTitle': 'The URLs respond',
+  'docs.manualUrlsSub':
+    'The validator does not open them, and a typo such as `{querry}` also passes. Install the addon in NEXO with its URL, search for a book and open its details.',
+  'docs.manualNamesTitle': 'The values are spelled correctly',
+  'docs.manualNamesSub': '`type`, `resources` and `capabilities` accept any text, typos included.',
+  'docs.manualVersionTitle': 'The id and version are right',
+  'docs.manualVersionSub':
+    'The validator does not check whether the `id` is already in the catalog or whether you raised `version` since the last release.',
   'notFound.title': 'Page not found',
   'notFound.subtitle': 'The route you are looking for does not exist or moved.',
   'notFound.homeLink': 'Back to home',

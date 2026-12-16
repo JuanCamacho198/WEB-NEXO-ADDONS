@@ -1,0 +1,64 @@
+---
+/**
+ * A `<pre>` with coloured JSON, built without client code. Its text content is
+ * exactly `json`, so it can be copied as is. `json` may be a piece of a
+ * document, as long as it holds whole lines. Background, corners and margins
+ * come from the caller.
+ */
+import type { HTMLAttributes } from 'astro/types';
+
+export interface Props extends HTMLAttributes<'pre'> {
+  json: string;
+}
+
+const { json, class: className, ...rest } = Astro.props;
+
+type Kind = 'key' | 'text' | 'placeholder' | 'literal' | 'punctuation';
+
+// The base colour of the <pre> is the one for punctuation.
+const styles: Record<Exclude<Kind, 'punctuation'>, string> = {
+  key: 'text-text-primary',
+  text: 'text-accent-soft',
+  literal: 'text-accent-soft',
+  placeholder:
+    'rounded-xs bg-accent-ink box-decoration-clone py-px whitespace-nowrap text-text-primary underline decoration-accent underline-offset-4',
+};
+
+const TOKEN = /"((?:\\.|[^"\\])*)"(?=(\s*:)?)|-?\d[\d.eE+-]*|true|false|null|[^"\w-]+|[\w-]+/g;
+
+function tokenize(line: string) {
+  const tokens: Array<{ kind: Kind; text: string }> = [];
+  for (const [match, content, colon] of line.matchAll(TOKEN)) {
+    if (content === undefined) {
+      tokens.push({ kind: /^[\w-]/.test(match) ? 'literal' : 'punctuation', text: match });
+      continue;
+    }
+    tokens.push({ kind: 'punctuation', text: '"' });
+    if (colon) tokens.push({ kind: 'key', text: content });
+    else {
+      for (const text of content.split(/(\{\w+\})/).filter(Boolean)) {
+        tokens.push({ kind: /^\{\w+\}$/.test(text) ? 'placeholder' : 'text', text });
+      }
+    }
+    tokens.push({ kind: 'punctuation', text: '"' });
+  }
+  return tokens;
+}
+
+// Wrapped lines hang under their own indentation.
+const lines = json.split(/(?<=\n)/).map((line) => ({
+  hang: `--hang: ${line.search(/\S|$/) + 2}ch`,
+  tokens: tokenize(line),
+}));
+
+// Long URLs wrap before a parameter instead of in the middle of a word.
+const pieces = (text: string) => text.split(/(?=[?&])/);
+---
+
+<pre
+  class:list={[
+    'font-mono text-[0.8125rem] leading-relaxed wrap-anywhere whitespace-pre-wrap text-text-muted [font-variant-ligatures:none]',
+    className,
+  ]}
+  {...rest}
+>{lines.map(({ hang, tokens }) => <span class="block pl-(--hang) -indent-(--hang)" style={hang}>{tokens.map(({ kind, text }) => kind === 'punctuation' ? text : <span class={styles[kind]}>{pieces(text).map((piece, i) => <>{i > 0 && <wbr />}{piece}</>)}</span>)}</span>)}</pre>

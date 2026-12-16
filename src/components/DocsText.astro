@@ -1,0 +1,16 @@
+---
+export interface Props {
+  /** Copy from the dictionary. Text between backticks renders as inline code. */
+  text: string;
+}
+
+const parts = Astro.props.text.split('`');
+---
+
+{parts.map((part, i) =>
+  i % 2 === 1 ? (
+    <code class="font-mono text-[0.875em] wrap-anywhere text-text-primary">{part}</code>
+  ) : (
+    part
+  ),
+)}

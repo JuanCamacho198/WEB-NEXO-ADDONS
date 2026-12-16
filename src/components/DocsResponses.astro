@@ -1,0 +1,74 @@
+---
+import DocsText from '@/components/DocsText.astro';
+import JsonCode from '@/components/JsonCode.astro';
+import { t, type UiLocale } from '@/i18n';
+
+export interface Props {
+  locale: UiLocale;
+}
+
+const { locale } = Astro.props;
+
+// The validator never sees these payloads. The format comes from the parsers in
+// the NEXO app: AddonCatalogProvider.ts (desktop-v0.8.4) and
+// AddonCatalogProvider.kt (android-v0.8.0), which agree.
+const searchExample = `{
+  "totalCount": 1,
+  "results": [
+    {
+      "id": "42",
+      "title": "Example Title",
+      "authors": ["Example Author"],
+      "languages": ["en"],
+      "subjects": ["Fiction"],
+      "coverUrl": "https://example.com/42.jpg",
+      "downloadUrl": "https://example.com/42.epub"
+    }
+  ]
+}`;
+const resolveExample = `{
+  "results": [
+    {
+      "accessType": "free",
+      "license": "CC0-1.0",
+      "readUrl": "https://example.com/read/42",
+      "downloadUrl": "https://example.com/42.epub"
+    }
+  ]
+}`;
+
+const responses = [
+  {
+    field: 'searchUrl',
+    paragraphs: [t(locale, 'docs.response.search'), t(locale, 'docs.response.searchTotal')],
+    example: searchExample,
+  },
+  { field: 'detailsUrl', paragraphs: [t(locale, 'docs.response.details')] },
+  {
+    field: 'resolveUrl',
+    paragraphs: [t(locale, 'docs.response.resolve'), t(locale, 'docs.response.resolveAccess')],
+    example: resolveExample,
+  },
+];
+---
+
+<ul>
+  {responses.map(({ field, paragraphs, example }) => (
+    <li
+      id={`response-${field}`}
+      class="group grid scroll-mt-16 gap-x-10 gap-y-4 border-t border-border-subtle py-6 lg:scroll-mt-6 lg:grid-cols-2"
+    >
+      <div>
+        <h3 class="font-mono text-sm leading-relaxed text-text-primary group-target:text-accent">
+          {field}
+        </h3>
+        {paragraphs.map((text) => (
+          <p class="mt-2 max-w-prose leading-relaxed text-pretty text-text-secondary">
+            <DocsText text={text} />
+          </p>
+        ))}
+      </div>
+      {example && <JsonCode json={example} class="rounded-lg bg-surface-1 p-4 sm:p-5" />}
+    </li>
+  ))}
+</ul>

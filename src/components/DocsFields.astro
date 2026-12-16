@@ -1,0 +1,171 @@
+---
+import DocsText from '@/components/DocsText.astro';
+import { t, type UiLocale } from '@/i18n';
+
+export interface Props {
+  locale: UiLocale;
+}
+
+const { locale } = Astro.props;
+
+const groups = [
+  {
+    title: t(locale, 'docs.required'),
+    fields: [
+      {
+        name: 'id',
+        type: 'string',
+        desc: t(locale, 'docs.field.id'),
+        limit: t(locale, 'docs.limit.text'),
+      },
+      {
+        name: 'name',
+        type: 'string',
+        desc: t(locale, 'docs.field.name'),
+        limit: t(locale, 'docs.limit.text'),
+      },
+      {
+        name: 'version',
+        type: 'string',
+        desc: t(locale, 'docs.field.version'),
+        limit: t(locale, 'docs.limit.text'),
+      },
+      {
+        name: 'catalogs',
+        type: 'object[]',
+        desc: t(locale, 'docs.field.catalogs'),
+        limit: t(locale, 'docs.limit.catalogs'),
+      },
+      {
+        name: 'resources',
+        type: 'string[]',
+        desc: t(locale, 'docs.field.resources'),
+        limit: t(locale, 'docs.limit.list'),
+      },
+    ],
+  },
+  {
+    title: t(locale, 'docs.needed'),
+    fields: [
+      {
+        name: 'searchUrl',
+        type: 'string',
+        desc: t(locale, 'docs.field.searchUrl'),
+        hasResponse: true,
+        limit: t(locale, 'docs.limit.url'),
+      },
+      {
+        name: 'license',
+        type: 'string',
+        desc: t(locale, 'docs.field.license'),
+        limit: t(locale, 'docs.limit.license'),
+      },
+    ],
+  },
+  {
+    title: t(locale, 'docs.optional'),
+    fields: [
+      {
+        name: 'detailsUrl',
+        type: 'string',
+        desc: t(locale, 'docs.field.detailsUrl'),
+        hasResponse: true,
+        limit: t(locale, 'docs.limit.url'),
+      },
+      {
+        name: 'resolveUrl',
+        type: 'string',
+        desc: t(locale, 'docs.field.resolveUrl'),
+        hasResponse: true,
+        limit: t(locale, 'docs.limit.url'),
+      },
+      {
+        name: 'capabilities',
+        type: 'string[]',
+        desc: t(locale, 'docs.field.capabilities'),
+        limit: t(locale, 'docs.limit.list'),
+      },
+    ],
+  },
+];
+
+const head = 'pb-3 pr-6 text-sm font-normal text-text-muted';
+---
+
+{/* Below `md` each row stacks. The explicit roles keep the table semantics
+    that browsers drop when a table part is no longer displayed as one. */}
+<table role="table" aria-labelledby="fields-title" class="w-full text-left max-md:block">
+  <thead role="rowgroup" class="max-md:sr-only">
+    <tr role="row">
+      <th role="columnheader" scope="col" class={`w-36 ${head}`}>
+        {t(locale, 'docs.colField')}
+      </th>
+      <th role="columnheader" scope="col" class={`w-24 ${head}`}>
+        {t(locale, 'docs.colType')}
+      </th>
+      <th role="columnheader" scope="col" class={head}>
+        {t(locale, 'docs.colDesc')}
+      </th>
+      <th role="columnheader" scope="col" class={`w-48 ${head} pr-0`}>
+        {t(locale, 'docs.colLimit')}
+      </th>
+    </tr>
+  </thead>
+  {groups.map((group) => (
+    <tbody role="rowgroup" class="max-md:block">
+      <tr role="row" class="border-t border-border-subtle max-md:block">
+        <th
+          role="rowheader"
+          scope="rowgroup"
+          colspan="4"
+          class="pt-6 pb-3 text-lg font-semibold text-text-primary max-md:block"
+        >
+          {group.title}
+        </th>
+      </tr>
+      {group.fields.map((field) => (
+        <tr
+          role="row"
+          id={`field-${field.name}`}
+          class="group scroll-mt-16 border-t border-border-subtle align-baseline max-md:block max-md:pt-1 max-md:pb-4 lg:scroll-mt-6"
+        >
+          <th role="rowheader" scope="row" class="pr-6 font-normal max-md:inline-block max-md:pr-4">
+            <a
+              href={`#field-${field.name}`}
+              class="inline-flex min-h-11 items-center rounded-sm font-mono text-sm text-text-primary underline decoration-transparent underline-offset-4 outline-accent transition-colors group-target:text-accent hover:decoration-accent focus-visible:outline-2 focus-visible:outline-offset-2"
+            >
+              {field.name}
+            </a>
+          </th>
+          <td
+            role="cell"
+            class="pr-6 font-mono text-sm text-text-muted max-md:inline-block max-md:pr-0"
+          >
+            {field.type}
+          </td>
+          <td
+            role="cell"
+            class="py-3 pr-6 leading-relaxed text-text-secondary max-md:block max-md:py-0 max-md:pr-0"
+          >
+            <DocsText text={field.desc} />
+            {field.hasResponse && (
+              <a
+                href={`#response-${field.name}`}
+                class="flex min-h-11 w-fit items-center rounded-sm underline decoration-text-muted underline-offset-4 outline-accent transition-colors hover:text-text-primary hover:decoration-accent focus-visible:outline-2 focus-visible:outline-offset-2 active:text-accent md:min-h-9"
+              >
+                {t(locale, 'docs.responseLink')}
+                <span class="sr-only">{`: ${field.name}`}</span>
+              </a>
+            )}
+          </td>
+          <td
+            role="cell"
+            class="py-3 text-sm leading-relaxed text-text-muted max-md:mt-2 max-md:block max-md:py-0"
+          >
+            <DocsText text={field.limit} />
+          </td>
+        </tr>
+      ))}
+    </tbody>
+  ))}
+</table>

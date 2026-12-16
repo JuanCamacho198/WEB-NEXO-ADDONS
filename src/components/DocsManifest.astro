@@ -1,0 +1,77 @@
+---
+import DocsCode from '@/components/DocsCode.astro';
+import DocsText from '@/components/DocsText.astro';
+import JsonCode from '@/components/JsonCode.astro';
+import { t, type UiLocale } from '@/i18n';
+
+export interface Props {
+  locale: UiLocale;
+}
+
+const { locale } = Astro.props;
+
+// The same addon as in the template on the submit page.
+const id = t(locale, 'submit.templateId');
+const name = t(locale, 'submit.templateName');
+
+const groups = [
+  {
+    title: t(locale, 'docs.required'),
+    reason: t(locale, 'docs.requiredWhy'),
+    fields: {
+      id,
+      name,
+      version: '1.0.0',
+      catalogs: [{ type: 'book-catalog', id, name }],
+      resources: ['search', 'book-details'],
+    },
+  },
+  {
+    title: t(locale, 'docs.needed'),
+    reason: t(locale, 'docs.neededWhy'),
+    fields: {
+      searchUrl: 'https://example.com/search?q={query}&p={page}',
+      license: 'CC0-1.0',
+    },
+  },
+  {
+    title: t(locale, 'docs.optional'),
+    reason: t(locale, 'docs.optionalWhy'),
+    fields: {
+      detailsUrl: 'https://example.com/books/{bookId}',
+      resolveUrl: 'https://example.com/read?isbn={isbn}&title={title}',
+      capabilities: ['resolve'],
+    },
+  },
+];
+
+// Together, the pieces are one JSON document.
+const parts = groups.map(({ title, reason, fields }, i) => {
+  const members = JSON.stringify(fields, null, 2).slice(2, -2);
+  const isLast = i === groups.length - 1;
+  return { title, reason, json: `${i === 0 ? '{\n' : ''}${members}${isLast ? '\n}' : ',\n'}` };
+});
+---
+
+<DocsCode locale={locale} caption="manifest.json" copiedStatus={t(locale, 'docs.exampleCopied')}>
+  <div class="mt-2 grid gap-y-5 lg:gap-y-0.5">
+    {parts.map(({ title, reason, json }, i) => (
+      <div class="grid gap-x-8 gap-y-2 lg:grid-cols-[minmax(0,1fr)_16rem]">
+        <div class="select-none lg:order-last lg:border-t lg:border-border-subtle lg:pt-3 lg:pb-3">
+          <h3 class="font-semibold text-text-primary">{title}</h3>
+          <p class="mt-1 text-sm leading-relaxed text-pretty text-text-secondary">
+            <DocsText text={reason} />
+          </p>
+        </div>
+        <JsonCode
+          json={json}
+          class:list={[
+            'rounded-lg bg-surface-1 p-4 sm:px-5',
+            i > 0 && 'lg:rounded-t-none',
+            i < parts.length - 1 && 'lg:rounded-b-none',
+          ]}
+        />
+      </div>
+    ))}
+  </div>
+</DocsCode>

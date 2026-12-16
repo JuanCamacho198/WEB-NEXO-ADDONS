@@ -1,4 +1,10 @@
 ---
+import DocsCode from '@/components/DocsCode.astro';
+import DocsErrors from '@/components/DocsErrors.astro';
+import DocsFields from '@/components/DocsFields.astro';
+import DocsManifest from '@/components/DocsManifest.astro';
+import DocsResponses from '@/components/DocsResponses.astro';
+import DocsText from '@/components/DocsText.astro';
 import { t, type UiLocale } from '@/i18n';
 
 export interface Props {
@@ -9,174 +15,179 @@ const { locale } = Astro.props;
 
 const submitHref = locale === 'es' ? '/enviar' : '/en/submit';
 
-const gates = [
-  t(locale, 'docs.approvalGateHttps'),
-  t(locale, 'docs.approvalGateSize'),
-  t(locale, 'docs.approvalGateType'),
-  t(locale, 'docs.approvalGateShape'),
+// Same ids in both languages, so a shared link survives a language switch.
+const sections = [
+  { id: 'example', label: t(locale, 'docs.navExample') },
+  { id: 'fields', label: t(locale, 'docs.navFields') },
+  // Phones have room for five links; this one is linked from the fields too.
+  { id: 'responses', label: t(locale, 'docs.navResponses'), wide: true },
+  { id: 'validate', label: t(locale, 'docs.navValidate') },
+  { id: 'errors', label: t(locale, 'docs.navErrors') },
+  { id: 'publish', label: t(locale, 'docs.navPublish') },
 ];
 
-const yes = t(locale, 'docs.requiredYes');
-const no = t(locale, 'docs.requiredNo');
+const commands = `git clone --depth 1 https://github.com/JuanCamacho198/NEXO.git
+cd NEXO
+bun run --cwd packages/manifest-validator validate -- https://example.com/manifest.json`;
+const passed = `Valid manifest: https://example.com/manifest.json
+id: ${t(locale, 'submit.templateId')}
+name: ${t(locale, 'submit.templateName')}
+version: 1.0.0
+catalogs: 1
+capabilities: resolve`;
+const failed = 'ADDON_FETCH_BAD_CONTENT_TYPE: content type is not JSON: text/plain; charset=utf-8';
 
-const fields = [
-  { name: 'id', type: 'string', required: yes, desc: t(locale, 'docs.fieldDesc.id') },
-  { name: 'name', type: 'string', required: yes, desc: t(locale, 'docs.fieldDesc.name') },
-  { name: 'version', type: 'string', required: yes, desc: t(locale, 'docs.fieldDesc.version') },
-  {
-    name: 'catalogs',
-    type: 'AddonCatalogEntry[]',
-    required: yes,
-    desc: t(locale, 'docs.fieldDesc.catalogs'),
-  },
-  {
-    name: 'resources',
-    type: 'string[]',
-    required: yes,
-    desc: t(locale, 'docs.fieldDesc.resources'),
-  },
-  { name: 'searchUrl', type: 'string?', required: no, desc: t(locale, 'docs.fieldDesc.searchUrl') },
-  {
-    name: 'detailsUrl',
-    type: 'string?',
-    required: no,
-    desc: t(locale, 'docs.fieldDesc.detailsUrl'),
-  },
+const unchecked = [
+  { title: t(locale, 'docs.manualUrlsTitle'), sub: t(locale, 'docs.manualUrlsSub') },
+  { title: t(locale, 'docs.manualNamesTitle'), sub: t(locale, 'docs.manualNamesSub') },
+  { title: t(locale, 'docs.manualVersionTitle'), sub: t(locale, 'docs.manualVersionSub') },
 ];
 
-const rules = [
-  { title: t(locale, 'docs.ruleSizeTitle'), sub: t(locale, 'docs.ruleSizeSub') },
-  { title: t(locale, 'docs.ruleContentTypeTitle'), sub: t(locale, 'docs.ruleContentTypeSub') },
-  { title: t(locale, 'docs.ruleParseTitle'), sub: t(locale, 'docs.ruleParseSub') },
-  { title: t(locale, 'docs.ruleShapeTitle'), sub: t(locale, 'docs.ruleShapeSub') },
-  { title: t(locale, 'docs.ruleOrderTitle'), sub: t(locale, 'docs.ruleOrderSub') },
-  { title: t(locale, 'docs.ruleUnknownTitle'), sub: t(locale, 'docs.ruleUnknownSub') },
-  { title: t(locale, 'docs.ruleCodesTitle'), sub: t(locale, 'docs.ruleCodesSub') },
-];
-
-const checklist = [
-  t(locale, 'docs.check1'),
-  t(locale, 'docs.check2'),
-  t(locale, 'docs.check3'),
-  t(locale, 'docs.check4'),
-  t(locale, 'docs.check5'),
-  t(locale, 'docs.check6'),
-];
+const section = 'scroll-mt-20 lg:scroll-mt-10';
+const heading =
+  'font-serif text-2xl leading-tight font-bold tracking-tight text-text-primary lg:text-3xl';
+const prose = 'mt-4 max-w-prose leading-relaxed text-pretty text-text-secondary';
+// The same bookmark that marks the current page in the main nav.
+const ribbon =
+  'before:absolute before:hidden before:bg-accent before:forced-color-adjust-none aria-[current]:text-text-primary aria-[current]:before:block before:top-0 before:left-1/2 before:h-3 before:w-2 before:-translate-x-1/2 before:[clip-path:polygon(0_0,100%_0,100%_100%,50%_70%,0_100%)] lg:before:top-1/2 lg:before:left-0 lg:before:h-2.5 lg:before:w-3 lg:before:translate-x-0 lg:before:-translate-y-1/2 lg:before:[clip-path:polygon(0_0,100%_0,70%_50%,100%_100%,0_100%)]';
 ---
 
-<div class="mx-auto flex max-w-6xl flex-col gap-16 px-4 py-12">
-  <section class="flex flex-col items-center gap-6 py-8 text-center">
-    <span class="inline-flex items-center rounded-full border border-border-subtle bg-surface-1 px-4 py-1.5 font-sans text-xs font-semibold uppercase tracking-widest text-text-secondary">
-      {t(locale, 'docs.badge')}
-    </span>
-    <h1 class="max-w-3xl font-serif text-5xl font-bold text-text-primary">
-      {t(locale, 'docs.title')}
-    </h1>
-    <p class="max-w-2xl text-lg text-text-secondary">{t(locale, 'docs.subtitle')}</p>
-  </section>
+{/* Ligatures off: they would merge characters such as `--` and `://` in code. */}
+<div class="mx-auto max-w-6xl px-4 pt-10 pb-20 [font-variant-ligatures:none] md:pt-14 lg:pb-28">
+  <h1 class="font-serif text-4xl leading-none font-bold tracking-tight text-balance text-text-primary sm:text-5xl lg:text-6xl">
+    {t(locale, 'docs.title')}
+  </h1>
+  <p class="mt-4 max-w-prose text-base leading-relaxed text-pretty text-text-secondary lg:text-lg">
+    {t(locale, 'docs.subtitle')}
+  </p>
 
-  <div class="grid grid-cols-1 gap-8 lg:grid-cols-3">
-    <div class="flex flex-col gap-12 lg:col-span-2">
-      <section class="flex flex-col gap-4">
-        <h2 class="font-serif text-3xl font-bold text-text-primary">
-          {t(locale, 'docs.tableTitle')}
-        </h2>
-        <div class="overflow-x-auto rounded-xl border border-border-subtle bg-surface-1">
-          <table class="w-full min-w-[560px] border-collapse text-left text-sm">
-            <thead>
-              <tr class="border-b border-border-subtle">
-                <th class="px-4 py-3 font-sans text-xs font-semibold uppercase tracking-wide text-text-muted">
-                  {t(locale, 'docs.colField')}
-                </th>
-                <th class="px-4 py-3 font-sans text-xs font-semibold uppercase tracking-wide text-text-muted">
-                  {t(locale, 'docs.colType')}
-                </th>
-                <th class="px-4 py-3 font-sans text-xs font-semibold uppercase tracking-wide text-text-muted">
-                  {t(locale, 'docs.colRequired')}
-                </th>
-                <th class="px-4 py-3 font-sans text-xs font-semibold uppercase tracking-wide text-text-muted">
-                  {t(locale, 'docs.colDesc')}
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {fields.map((f) => (
-                <tr class="border-b border-border-subtle last:border-0">
-                  <td class="px-4 py-3 font-mono text-xs text-accent">{f.name}</td>
-                  <td class="px-4 py-3 font-mono text-xs text-text-primary">{f.type}</td>
-                  <td class="px-4 py-3 text-sm text-text-secondary">{f.required}</td>
-                  <td class="px-4 py-3 text-sm text-text-secondary">{f.desc}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </section>
-
-      <section class="flex flex-col gap-4">
-        <h2 class="font-serif text-3xl font-bold text-text-primary">
-          {t(locale, 'docs.checklistTitle')}
-        </h2>
-        <ul class="flex flex-col gap-3">
-          {checklist.map((item) => (
-            <li class="flex items-start gap-3 rounded-xl border border-border-subtle bg-surface-1 px-4 py-3">
-              <svg
-                class="mt-0.5 h-5 w-5 shrink-0 text-emerald-400"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                aria-hidden="true"
-              >
-                <path d="M4 12.5l5 5L20 6.5" />
-              </svg>
-              <span class="text-sm text-text-secondary">{item}</span>
-            </li>
-          ))}
-        </ul>
-      </section>
-    </div>
-
-    <aside
-      aria-label={t(locale, 'docs.rulesTitle')}
-      class="h-fit rounded-xl border border-border-subtle bg-surface-1 p-5 lg:sticky lg:top-4"
+  <div class="mt-6 lg:mt-12 lg:grid lg:grid-cols-[9rem_minmax(0,1fr)] lg:gap-x-16">
+    <nav
+      aria-label={t(locale, 'docs.navAria')}
+      class="sticky top-0 z-10 -mx-4 overflow-x-auto border-b border-border-subtle bg-surface-0 px-4 lg:top-10 lg:mx-0 lg:self-start lg:overflow-visible lg:border-b-0 lg:border-l lg:px-0"
+      data-docs-nav
     >
-      <h2 class="mb-4 font-sans text-sm font-semibold uppercase tracking-wide text-text-muted">
-        {t(locale, 'docs.rulesTitle')}
-      </h2>
-      <ul class="flex flex-col gap-4">
-        {rules.map((r) => (
-          <li class="flex flex-col gap-1">
-            <p class="font-sans text-sm font-semibold text-text-primary">{r.title}</p>
-            <p class="text-sm text-text-secondary">{r.sub}</p>
+      <ul class="flex justify-between gap-x-3 sm:justify-start sm:gap-x-8 lg:block">
+        {sections.map(({ id, label, wide }) => (
+          <li class:list={[wide && 'max-sm:hidden']}>
+            <a
+              href={`#${id}`}
+              class={`relative flex min-h-12 items-center text-sm whitespace-nowrap text-text-secondary decoration-accent underline-offset-4 outline-accent transition-colors hover:text-text-primary hover:underline focus-visible:outline-2 focus-visible:-outline-offset-2 active:text-accent lg:min-h-10 lg:pl-5 lg:text-base ${ribbon}`}
+            >
+              {label}
+            </a>
           </li>
         ))}
       </ul>
-    </aside>
-  </div>
+    </nav>
 
-  <section class="flex flex-col gap-4">
-    <h2 class="font-serif text-3xl font-bold text-text-primary">
-      {t(locale, 'docs.approvalTitle')}
-    </h2>
-    <p class="max-w-3xl text-base text-text-secondary">{t(locale, 'docs.approvalIntro')}</p>
-    <ul class="flex flex-col gap-3">
-      {gates.map((gate) => (
-        <li class="rounded-xl border border-border-subtle bg-surface-1 px-4 py-3">
-          <p class="font-mono text-xs leading-relaxed text-text-secondary">{gate}</p>
-        </li>
-      ))}
-    </ul>
-    <p class="max-w-3xl text-sm text-text-secondary">{t(locale, 'docs.approvalNetwork')}</p>
-    <p class="max-w-3xl text-sm text-text-secondary">{t(locale, 'docs.approvalLanding')}</p>
-    <p class="max-w-3xl text-sm text-text-secondary">{t(locale, 'docs.approvalLicense')}</p>
-    <div>
-      <a
-        href={submitHref}
-        class="inline-flex items-center gap-2 rounded-lg bg-accent px-6 py-2.5 font-sans text-sm font-semibold text-accent-ink transition hover:brightness-110"
-      >
-        {t(locale, 'docs.approvalSubmitCta')}
-      </a>
+    {/* The scroll margin keeps focused links clear of the sticky bar. */}
+    <div class="mt-10 grid min-w-0 gap-y-16 lg:mt-0 lg:gap-y-24 [&_:is(a,button)]:scroll-mt-16">
+      <section id="example" aria-labelledby="example-title" class={section}>
+        <h2 id="example-title" class={heading}>
+          {t(locale, 'docs.exampleTitle')}
+        </h2>
+        <p class={prose}>
+          <DocsText text={t(locale, 'docs.exampleIntro')} />
+        </p>
+        <div class="mt-4">
+          <DocsManifest locale={locale} />
+        </div>
+      </section>
+
+      <section id="fields" aria-labelledby="fields-title" class={section}>
+        <h2 id="fields-title" class={heading}>
+          {t(locale, 'docs.fieldsTitle')}
+        </h2>
+        <p class={`${prose} mb-8`}>
+          <DocsText text={t(locale, 'docs.fieldsIntro')} />
+        </p>
+        <DocsFields locale={locale} />
+      </section>
+
+      <section id="responses" aria-labelledby="responses-title" class={section}>
+        <h2 id="responses-title" class={heading}>
+          {t(locale, 'docs.responsesTitle')}
+        </h2>
+        <p class={`${prose} mb-8`}>{t(locale, 'docs.responsesIntro')}</p>
+        <DocsResponses locale={locale} />
+      </section>
+
+      <section id="validate" aria-labelledby="validate-title" class={section}>
+        <h2 id="validate-title" class={heading}>
+          {t(locale, 'docs.validateTitle')}
+        </h2>
+        <p class={prose}>
+          <DocsText text={t(locale, 'docs.validateIntro')} />
+        </p>
+        <div class="mt-4 grid gap-y-6">
+          <DocsCode
+            locale={locale}
+            caption={t(locale, 'docs.validateCommand')}
+            code={commands}
+            copiedStatus={t(locale, 'docs.validateCopied')}
+          />
+          <div class="grid gap-x-8 gap-y-6 md:grid-cols-2">
+            <DocsCode locale={locale} caption={t(locale, 'docs.validatePassed')} code={passed} />
+            <DocsCode locale={locale} caption={t(locale, 'docs.validateFailed')} code={failed} />
+          </div>
+        </div>
+      </section>
+
+      <section id="errors" aria-labelledby="errors-title" class={section}>
+        <h2 id="errors-title" class={heading}>
+          {t(locale, 'docs.errorsTitle')}
+        </h2>
+        <p class={`${prose} mb-8`}>{t(locale, 'docs.errorsIntro')}</p>
+        <DocsErrors locale={locale} />
+      </section>
+
+      <section id="publish" aria-labelledby="publish-title" class={section}>
+        <h2 id="publish-title" class={heading}>
+          {t(locale, 'docs.publishTitle')}
+        </h2>
+        <p class={prose}>{t(locale, 'docs.publishIntro')}</p>
+        <ul class="mt-8 border-t border-border-subtle">
+          {unchecked.map(({ title, sub }) => (
+            <li class="gap-x-6 border-b border-border-subtle py-4 md:grid md:grid-cols-[17.5rem_minmax(0,1fr)]">
+              <h3 class="leading-relaxed font-semibold text-text-primary">{title}</h3>
+              <p class="mt-1 max-w-prose leading-relaxed text-pretty text-text-secondary md:mt-0">
+                <DocsText text={sub} />
+              </p>
+            </li>
+          ))}
+        </ul>
+        <a
+          href={submitHref}
+          class="mt-8 inline-flex min-h-12 w-full items-center justify-center rounded-lg bg-accent px-7 text-base font-semibold text-accent-ink outline-accent transition hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-offset-4 active:translate-y-px active:bg-accent sm:w-auto"
+        >
+          {t(locale, 'home.submitCta')}
+        </a>
+      </section>
     </div>
-  </section>
+  </div>
 </div>
+
+<script>
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-docs-nav] a')];
+  const sections = links.map((link) => document.querySelector(link.hash)!);
+
+  function markCurrent() {
+    const line = window.innerHeight * 0.3;
+    let current = sections.findLastIndex((el) => el.getBoundingClientRect().top <= line);
+    // A section without a visible link counts as part of the one before it.
+    while (current > 0 && links[current].getClientRects().length === 0) current--;
+    // The last section can be too short to ever reach the line.
+    const { scrollHeight } = document.documentElement;
+    if (window.scrollY + window.innerHeight >= scrollHeight - 2) current = links.length - 1;
+
+    links.forEach((link, i) => {
+      if (i === current) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    });
+  }
+
+  window.addEventListener('scroll', markCurrent, { passive: true });
+  window.addEventListener('resize', markCurrent);
+  markCurrent();
+</script>
