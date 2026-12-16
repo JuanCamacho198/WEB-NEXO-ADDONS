@@ -198,16 +198,17 @@ export const messagesEn = {
   'docs.requiredWhy': 'Without them, the validator rejects the manifest.',
   'docs.needed': 'Needed in practice',
   'docs.neededWhy':
-    '`nexo.license` so the addon can enter the directory, and `nexo.templates` plus `nexo.shape` when your API cannot serve the protocol routes.',
+    '`nexo.license` so the addon can enter the directory, `nexo.configure` for configurable addons, and `nexo.templates` plus `nexo.shape` when your API cannot serve the protocol routes.',
   'docs.optional': 'Optional',
-  'docs.optionalWhy': 'Extra metadata for provenance and display: `idPrefixes` and `description`.',
+  'docs.optionalWhy':
+    'Extra metadata for provenance and display: `idPrefixes`, `description` and `behaviorHints`.',
   'docs.exampleTitle': 'A complete manifest',
   'docs.exampleIntro':
     'Replace the values with yours and remove the optional fields you don’t use. Leave the placeholders in braces, such as `{search}` or `{id}`, as they are: NEXO fills them in on each request.',
   'docs.exampleCopied': 'Manifest copied',
   'docs.fieldsTitle': 'Fields',
   'docs.fieldsIntro':
-    'Required fields and resources must be present and non-empty. Leave optional fields out instead of sending an empty string or `null`. Unknown top-level fields are ignored; unknown keys inside `nexo` and unknown `extra` names are dropped.',
+    'Required fields and resources must be present and non-empty. Leave optional fields out instead of sending an empty string or `null`. Unknown top-level fields are ignored; unknown keys inside `nexo` and `behaviorHints` and unknown `extra` names are dropped.',
   'docs.colField': 'Field',
   'docs.colType': 'Type',
   'docs.colDesc': 'Description',
@@ -316,17 +317,22 @@ export const messagesEn = {
   'docs.v3Summary3':
     'resources is required and names catalog, meta, stream or subtitles. A stream addon asks for consent before any fetch.',
   'docs.v3Summary4':
-    'An API that cannot serve these routes uses nexo.templates for the URL and a nexo.shape for the response.',
+    'An API that cannot serve these routes uses nexo.templates for the URL and a nexo.shape for the response. Configurable addons declare behaviorHints.configurable, behaviorHints.configurationRequired and optionally nexo.configure.',
   'docs.v3DocCta': 'Read the full protocol',
   'docs.field.types':
     'Required and non-empty. Must contain `"book"`; other declared types install but contribute nothing. Reserved types (`audiobook`, `comic`) are rejected with `ADDON_FETCH_UNSUPPORTED_TYPE`.',
   'docs.field.nexo':
-    'NEXO-only extension of at most 8 KB: `license` for the directory, `homepage`, and `templates` plus `shape` for APIs that cannot serve the protocol routes.',
+    'NEXO-only extension of at most 8 KB: `license` for the directory, `homepage`, `configure` (HTTPS URL of the configure page), and `templates` plus `shape` for APIs that cannot serve the protocol routes.',
+  'docs.field.behaviorHints':
+    'Configurable addon flags: `configurable` and `configurationRequired` (booleans, default `false`), plus optional `adult`. Unknown keys are ignored.',
   'docs.field.idPrefixes':
     'Id prefixes used for provenance, such as `gutenberg:`, `openlibrary:` or `archive:`.',
   'docs.field.description': 'Optional description shown alongside the addon.',
   'docs.limit.resources': '1 to 16 resources. Resource names up to 2048 characters',
   'docs.limit.nexo': 'Object of at most 8 KB (8192 characters)',
+  'docs.limit.behaviorHints': 'Booleans; unknown keys ignored',
+  'docs.error.configurationRequired':
+    'The manifest declares `behaviorHints.configurationRequired: true`; it cannot be installed directly. Configure the addon first or install it from a configured URL.',
   'docs.error.unsupportedType':
     'The manifest declares a reserved type (`audiobook` or `comic`) that NEXO does not implement yet. Declare `types: ["book"]`; other types install but contribute nothing, and a reserved one is rejected outright.',
   'docs.msg.types': '`types` is missing, not a list, or empty.',
@@ -344,6 +350,9 @@ export const messagesEn = {
     '`nexo.shape` is not one of `raw`, `gutendex`, `openlibrary` or `legacy-v2`.',
   'docs.msg.template':
     'A value in `nexo.templates` is not an HTTPS URL of at most 2048 characters, or there are more than 16 templates.',
+  'docs.msg.configure': '`nexo.configure` is not an HTTPS URL of at most 2048 characters.',
+  'docs.msg.behaviorHints':
+    '`behaviorHints.configurable` and `behaviorHints.configurationRequired` must be booleans.',
   'notFound.title': 'Page not found',
   'notFound.subtitle':
     'The address has a mistake or the page no longer exists. If you were looking for an addon, it may no longer be in the catalog.',

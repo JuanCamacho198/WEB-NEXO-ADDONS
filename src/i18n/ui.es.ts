@@ -203,17 +203,17 @@ export const messagesEs: Record<UiKey, string> = {
   'docs.requiredWhy': 'Sin ellos, el validador rechaza el manifiesto.',
   'docs.needed': 'Necesarios en la práctica',
   'docs.neededWhy':
-    '`nexo.license` para que el addon pueda entrar en el directorio y `nexo.templates` más `nexo.shape` cuando tu API no puede servir las rutas del protocolo.',
+    '`nexo.license` para que el addon pueda entrar en el directorio, `nexo.configure` para addons configurables y `nexo.templates` más `nexo.shape` cuando tu API no puede servir las rutas del protocolo.',
   'docs.optional': 'Opcionales',
   'docs.optionalWhy':
-    'Metadatos extra para procedencia y presentación: `idPrefixes` y `description`.',
+    'Metadatos extra para procedencia y presentación: `idPrefixes`, `description` y `behaviorHints`.',
   'docs.exampleTitle': 'Un manifiesto completo',
   'docs.exampleIntro':
     'Cambia los valores por los tuyos y quita los campos opcionales que no uses. Deja como están las variables entre llaves, como `{search}` o `{id}`: NEXO las rellena en cada petición.',
   'docs.exampleCopied': 'Manifiesto copiado',
   'docs.fieldsTitle': 'Campos',
   'docs.fieldsIntro':
-    'Los campos y recursos obligatorios deben estar presentes y no vacíos. Los campos opcionales se omiten en vez de enviar un texto vacío o `null`. Los campos desconocidos de primer nivel se ignoran; las claves desconocidas dentro de `nexo` y los nombres desconocidos de `extra` se descartan.',
+    'Los campos y recursos obligatorios deben estar presentes y no vacíos. Los campos opcionales se omiten en vez de enviar un texto vacío o `null`. Los campos desconocidos de primer nivel se ignoran; las claves desconocidas dentro de `nexo` y `behaviorHints` y los nombres desconocidos de `extra` se descartan.',
   'docs.colField': 'Campo',
   'docs.colType': 'Tipo',
   'docs.colDesc': 'Descripción',
@@ -322,17 +322,22 @@ export const messagesEs: Record<UiKey, string> = {
   'docs.v3Summary3':
     'resources es obligatorio y nombra catalog, meta, stream o subtitles. Un addon de stream pide consentimiento antes de cualquier petición.',
   'docs.v3Summary4':
-    'Una API que no puede servir estas rutas usa nexo.templates para la URL y un nexo.shape para la respuesta.',
+    'Una API que no puede servir estas rutas usa nexo.templates para la URL y un nexo.shape para la respuesta. Los addons configurables declaran behaviorHints.configurable, behaviorHints.configurationRequired y, opcionalmente, nexo.configure.',
   'docs.v3DocCta': 'Leer el protocolo completo',
   'docs.field.types':
     'Obligatorio y no vacío. Debe contener `"book"`; otros tipos declarados se instalan pero no aportan nada. Los tipos reservados (`audiobook`, `comic`) se rechazan con `ADDON_FETCH_UNSUPPORTED_TYPE`.',
   'docs.field.nexo':
-    'Extensión solo de NEXO de hasta 8 KB: `license` para el directorio, `homepage`, y `templates` más `shape` para API que no pueden servir las rutas del protocolo.',
+    'Extensión solo de NEXO de hasta 8 KB: `license` para el directorio, `homepage`, `configure` (URL HTTPS de la página de configuración) y `templates` más `shape` para API que no pueden servir las rutas del protocolo.',
+  'docs.field.behaviorHints':
+    'Indicadores de addon configurable: `configurable` y `configurationRequired` (booleanos, por defecto `false`), además de `adult` opcional. Las claves desconocidas se ignoran.',
   'docs.field.idPrefixes':
     'Prefijos de id usados para la procedencia, como `gutenberg:`, `openlibrary:` o `archive:`.',
   'docs.field.description': 'Descripción opcional que se muestra junto al addon.',
   'docs.limit.resources': 'De 1 a 16 recursos. Nombres de recurso de hasta 2048 caracteres',
   'docs.limit.nexo': 'Objeto de hasta 8 KB (8192 caracteres)',
+  'docs.limit.behaviorHints': 'Booleanos; claves desconocidas ignoradas',
+  'docs.error.configurationRequired':
+    'El manifiesto declara `behaviorHints.configurationRequired: true`; no se puede instalar directamente. Configura el addon primero o instálalo desde una URL configurada.',
   'docs.error.unsupportedType':
     'El manifiesto declara un tipo reservado (`audiobook` o `comic`) que NEXO todavía no implementa. Declara `types: ["book"]`; otros tipos se instalan sin aportar nada, y uno reservado se rechaza directamente.',
   'docs.msg.types': '`types` falta, no es una lista o está vacía.',
@@ -349,6 +354,9 @@ export const messagesEs: Record<UiKey, string> = {
   'docs.msg.nexoShape': '`nexo.shape` no es uno de `raw`, `gutendex`, `openlibrary` o `legacy-v2`.',
   'docs.msg.template':
     'Un valor de `nexo.templates` no es una URL HTTPS de hasta 2048 caracteres, o hay más de 16 plantillas.',
+  'docs.msg.configure': '`nexo.configure` no es una URL HTTPS de hasta 2048 caracteres.',
+  'docs.msg.behaviorHints':
+    '`behaviorHints.configurable` y `behaviorHints.configurationRequired` deben ser booleanos.',
   'notFound.title': 'Página no encontrada',
   'notFound.subtitle':
     'La dirección tiene un error o la página ya no existe. Si buscabas un addon, puede que ya no esté en el catálogo.',

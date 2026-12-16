@@ -9,6 +9,7 @@
 // `bun run test`. The value is not silently widened: consumers still
 // see `AddonSeed[]`.
 import type {
+  AddonBehaviorHintsV3,
   AddonCatalogEntryV3,
   AddonManifestV3,
   AddonNexo,
@@ -35,6 +36,7 @@ export interface AddonManifestRef {
   catalogs: AddonCatalogEntryV3[];
   resources: AddonResourceV3[];
   idPrefixes?: string[];
+  behaviorHints?: AddonBehaviorHintsV3;
   nexo?: AddonNexo;
 }
 
@@ -72,6 +74,7 @@ export function toManifestV3(addon: AddonSeed): AddonManifestV3 {
   const description = addon.description.en.trim();
   if (description.length > 0) manifest.description = description;
   if (addon.idPrefixes !== undefined) manifest.idPrefixes = addon.idPrefixes;
+  if (addon.behaviorHints !== undefined) manifest.behaviorHints = addon.behaviorHints;
   if (addon.nexo !== undefined) manifest.nexo = addon.nexo;
   return manifest;
 }

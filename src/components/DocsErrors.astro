@@ -17,6 +17,10 @@ const errors = [
   { code: 'ADDON_FETCH_TOO_LARGE', desc: t(locale, 'docs.error.size') },
   { code: 'ADDON_FETCH_BAD_CONTENT_TYPE', desc: t(locale, 'docs.error.type') },
   { code: 'ADDON_FETCH_UNSUPPORTED_TYPE', desc: t(locale, 'docs.error.unsupportedType') },
+  {
+    code: 'ADDON_FETCH_CONFIGURATION_REQUIRED',
+    desc: t(locale, 'docs.error.configurationRequired'),
+  },
   { code: INVALID, desc: t(locale, 'docs.error.shape') },
 ];
 
@@ -65,6 +69,18 @@ const messages = [
   {
     text: 'nexo.templates.<resource> must be a non-empty https string',
     desc: t(locale, 'docs.msg.template'),
+  },
+  {
+    text: 'nexo.configure must be a non-empty https string',
+    desc: t(locale, 'docs.msg.configure'),
+  },
+  {
+    text: 'behaviorHints.configurable must be a boolean',
+    desc: t(locale, 'docs.msg.behaviorHints'),
+  },
+  {
+    text: 'behaviorHints.configurationRequired must be a boolean',
+    desc: t(locale, 'docs.msg.behaviorHints'),
   },
 ];
 

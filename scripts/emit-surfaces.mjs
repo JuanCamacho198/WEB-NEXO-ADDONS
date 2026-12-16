@@ -114,6 +114,7 @@ function manifestOf(addon) {
   const description = typeof addon.description?.en === 'string' ? addon.description.en.trim() : '';
   if (description.length > 0) manifest.description = description;
   if (addon.idPrefixes !== undefined) manifest.idPrefixes = addon.idPrefixes;
+  if (addon.behaviorHints !== undefined) manifest.behaviorHints = addon.behaviorHints;
   if (addon.nexo !== undefined) manifest.nexo = addon.nexo;
   return manifest;
 }

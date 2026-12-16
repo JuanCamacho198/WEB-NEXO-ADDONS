@@ -337,6 +337,19 @@ describe('addons.json publishes v3 manifests', () => {
     }
   });
 
+  it('projects optional behaviorHints and nexo.configure', () => {
+    const manifest = toManifestV3({
+      ...(addons[0] as unknown as AddonSeed),
+      behaviorHints: { configurable: true, configurationRequired: false },
+      nexo: { configure: 'https://example.org/configure' },
+    });
+    const parsed = parseManifestV3(
+      new TextEncoder().encode(JSON.stringify(manifest)),
+      'application/json',
+    );
+    expect(parsed.behaviorHints).toEqual({ configurable: true, configurationRequired: false });
+    expect(parsed.nexo?.configure).toBe('https://example.org/configure');
+  });
   it('no entry still declares the retired v2 vocabulary', () => {
     const published = JSON.stringify(addons);
 
