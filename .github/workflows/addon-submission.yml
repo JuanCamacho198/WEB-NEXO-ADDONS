@@ -91,7 +91,7 @@ jobs:
           MANIFEST_URL: ${{ steps.parse.outputs.manifest_url }}
         run: |
           set +e
-          VALIDATOR_OUTPUT=$(bun run --cwd packages/manifest-validator validate -- "$MANIFEST_URL" 2>&1)
+          VALIDATOR_OUTPUT=$(bun packages/manifest-validator/src/cli-main.ts -- "$MANIFEST_URL" 2>&1)
           VALIDATOR_EXIT=$?
           set -e
           echo "$VALIDATOR_OUTPUT"
@@ -185,14 +185,21 @@ jobs:
           ENTRY_ID=$(bun -e 'console.log(JSON.parse(await (await import("node:fs")).promises.readFile("/tmp/addon-entry.json", "utf8")).id)')
 
           # Idempotency: never open a duplicate PR for an id that is already listed.
-          if bun -e '
+          # Exit codes: 0 = already listed, 3 = not listed; anything else (a
+          # crash exits 1) aborts instead of being read as "not listed".
+          DUP_STATUS=0
+          ENTRY_ID="$ENTRY_ID" bun -e '
             const fs = await import("node:fs");
             const addons = JSON.parse(fs.readFileSync("src/data/addons.json", "utf8"));
             if (addons.some((a) => a.id === process.env.ENTRY_ID)) process.exit(0);
-            process.exit(1);
-          ' ENTRY_ID="$ENTRY_ID"; then
+            process.exit(3);
+          ' || DUP_STATUS=$?
+          if [ "$DUP_STATUS" -eq 0 ]; then
             gh issue comment "$ISSUE_NUMBER" --body "ℹ️ An entry with id \`$ENTRY_ID\` already exists in \`src/data/addons.json\` — no duplicate PR was opened."
             exit 0
+          elif [ "$DUP_STATUS" -ne 3 ]; then
+            echo "::error::Duplicate check failed (exit $DUP_STATUS)."
+            exit 1
           fi
 
           bun -e '
