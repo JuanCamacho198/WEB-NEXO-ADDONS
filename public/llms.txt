@@ -33,4 +33,4 @@ Complete machine-readable catalog: https://nexo-addons.jcamachomolina503.workers
 
 ## Contribute
 
-Propose a new addon at https://github.com/JuanCamacho198/NEXO (see the submit page).
+Propose a new addon at https://github.com/JuanCamacho198/WEB-NEXO-ADDONS (see the submit page).

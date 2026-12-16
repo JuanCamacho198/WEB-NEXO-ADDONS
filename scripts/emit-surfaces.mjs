@@ -1,7 +1,7 @@
 // emit-surfaces.mjs — prebuild emitter for crawl + machine surfaces.
 //
 // Reads the single source of truth for each input and writes deterministic
-// artifacts into web/public/ (Astro copies public/ verbatim to dist/):
+// artifacts into public/ (Astro copies public/ verbatim to dist/):
 //   - sitemap.xml  (route table + ADDONS seed ids, hreflang alternates, no 404)
 //   - catalog.json (ADDONS seed projection; deterministic, no build timestamp)
 //   - llms.txt     (summary + routes + catalog pointer)
@@ -155,7 +155,7 @@ ${addonBullets.join('\n')}
 
 ## Contribute
 
-Propose a new addon at https://github.com/JuanCamacho198/NEXO (see the submit page).
+Propose a new addon at https://github.com/JuanCamacho198/WEB-NEXO-ADDONS (see the submit page).
 `;
 
 // --- robots.txt ---------------------------------------------------------------------

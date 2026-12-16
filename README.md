@@ -1,44 +1,44 @@
-# NEXO Web
+# NEXO Addons
 
-Public web surface for NEXO: a static Astro 5 site with ES-first i18n and
-the design tokens shared with the desktop app.
+Public directory of community addons for NEXO: a static Astro site with ES-first i18n, deployed as a Cloudflare Worker (assets only) named `nexo-addons`.
 
 ## Local development
 
-Install once from the repo root (single Bun workspace lock):
-
 ```sh
 bun install
+bun run dev
 ```
 
-Then run the dev server:
+## Scripts
 
-```sh
-bun run --cwd web dev
-```
+| Script                                                        | What it does                                               |
+| ------------------------------------------------------------- | ---------------------------------------------------------- |
+| `bun run dev`                                                 | Astro dev server                                           |
+| `bun run build`                                               | Emits machine surfaces (`prebuild`) then builds to `dist/` |
+| `bun run preview`                                             | Preview the production build                               |
+| `bun run check`                                               | `astro check` type/diagnostic pass                         |
+| `bun run format:check`                                        | Prettier check (use `bun run format` to fix)               |
+| `bun run check:i18n`                                          | Fails on hardcoded strings and ES/EN dictionary drift      |
+| `bun run test`                                                | Site + i18n tests                                          |
+| `bun run --cwd packages/manifest-validator test`              | Manifest validator tests                                   |
+| `bun run --cwd packages/manifest-validator validate -- <url>` | Validate a manifest URL                                    |
 
-## Build
+## Machine surfaces
 
-```sh
-bun run --cwd web build
-```
+`scripts/emit-surfaces.mjs` generates `public/{catalog.json,llms.txt,sitemap.xml,robots.txt}` from `src/data/addons.json` and `astro.config.mjs`. These are committed; CI fails if `bun run build` leaves them dirty.
 
-Output directory: `web/dist/` (fully static, no adapter).
+## Deployment
 
-## Deployment (manual for v1)
+Pushing a `web-v*` tag runs `.github/workflows/release.yml`: builds the site, attaches `<tag>.dist.tar.gz` to the GitHub release (creating the release if missing), then deploys to Cloudflare Workers via `wrangler.jsonc`. The deploy is skipped with a notice when `CLOUDFLARE_API_TOKEN` is empty.
 
-There is no CI deploy: deploys to Cloudflare Pages are triggered manually from
-the Cloudflare console for v1.
+## Addon submissions
 
-1. In the Cloudflare console, create a **Pages** project and connect this
-   repository.
-2. Build command: `bun run --cwd web build`
-3. Build output directory: `web/dist`
-4. Environment variables: none (the site is fully static).
-5. Bind the site's custom domain (apex) and add `www` with a redirect to the
-   apex. No apex domain is decided for NEXO yet, so the deployer picks it.
+Users open an issue using the `addon-submission` template (`.github/ISSUE_TEMPLATE/addon-submission.yml`). `.github/workflows/addon-submission.yml` runs when the `addon-submission` label is applied, validates the manifest with the local `packages/manifest-validator`, appends an entry to `src/data/addons.json`, and opens a PR.
 
-## Known gaps
+## Required repository secrets
 
-- `/catalogo`, `/enviar`, and `/docs` are linked from the Nav but do not exist
-  yet (they arrive in changes 2–3), so those links 404 for now.
+| Secret                    | Used by                   | Purpose                                                                                       |
+| ------------------------- | ------------------------- | --------------------------------------------------------------------------------------------- |
+| `ADDONS_SUBMISSION_TOKEN` | addon-submission workflow | PAT / GitHub App token (`contents:write`, `pull-requests:write`) so submission PRs trigger CI |
+| `CLOUDFLARE_API_TOKEN`    | release workflow          | Cloudflare Workers deploy (skipped with a notice if empty)                                    |
+| `CLOUDFLARE_ACCOUNT_ID`   | release workflow          | Cloudflare account for the Workers deploy                                                     |

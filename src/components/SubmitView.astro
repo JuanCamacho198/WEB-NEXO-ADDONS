@@ -9,7 +9,8 @@ const { locale } = Astro.props;
 
 const docsHref = locale === 'es' ? '/docs' : '/en/docs';
 const contribHref = 'https://github.com/JuanCamacho198/NEXO/blob/main/CONTRIBUTING.md';
-const issueHref = 'https://github.com/JuanCamacho198/NEXO/issues/new?template=addon-submission.yml';
+const issueHref =
+  'https://github.com/JuanCamacho198/WEB-NEXO-ADDONS/issues/new?template=addon-submission.yml';
 
 const steps = [
   { title: t(locale, 'submit.step1Title'), sub: t(locale, 'submit.step1Sub') },
