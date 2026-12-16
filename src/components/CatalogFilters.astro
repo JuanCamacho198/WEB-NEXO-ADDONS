@@ -1,0 +1,107 @@
+---
+import type { AddonCategory, AddonLang } from '@/data/addons';
+import { t, type UiLocale } from '@/i18n';
+
+export interface Props {
+  locale: UiLocale;
+}
+
+const { locale } = Astro.props;
+
+const categories: AddonCategory[] = [
+  'dominio-publico',
+  'bibliotecas',
+  'audiolibros',
+  'wikis',
+  'prensa',
+  'independientes',
+];
+const langs: Array<{ value: AddonLang; label: string }> = [
+  { value: 'es', label: t(locale, 'catalog.filter.langEs') },
+  { value: 'en', label: t(locale, 'catalog.filter.langEn') },
+  { value: 'multi', label: t(locale, 'catalog.filter.langMulti') },
+];
+
+interface Group {
+  facet: string;
+  legend: string;
+  options: Array<{ value: string; label: string; urlOnly?: boolean }>;
+}
+
+// Every option is rendered. The script in CatalogView fills in the counts and
+// hides the groups that would not narrow the list.
+const groups: Group[] = [
+  {
+    facet: 'cat',
+    legend: t(locale, 'catalog.filter.categories'),
+    options: categories.map((c) => ({ value: c, label: t(locale, `catalog.cat.${c}`) })),
+  },
+  { facet: 'lang', legend: t(locale, 'catalog.filter.languages'), options: langs },
+  {
+    facet: 'cap',
+    legend: t(locale, 'catalog.filter.caps'),
+    options: [
+      // `?cap=search` keeps working, but it is not offered: every manifest
+      // declares the resource, including catalogs without title search.
+      { value: 'search', label: t(locale, 'catalog.filter.capSearch'), urlOnly: true },
+      { value: 'book-details', label: t(locale, 'catalog.filter.capDetails') },
+    ],
+  },
+  {
+    facet: 'upd',
+    legend: t(locale, 'catalog.filter.updated'),
+    options: [
+      { value: '30', label: t(locale, 'catalog.filter.updated30') },
+      { value: '90', label: t(locale, 'catalog.filter.updated90') },
+    ],
+  },
+];
+---
+
+<div data-filters class="flex flex-col gap-6 md:flex-row md:flex-wrap md:gap-x-10 md:gap-y-3">
+  {groups.map((g) => (
+    <div
+      data-filter-group
+      role="group"
+      aria-labelledby={`filter-${g.facet}`}
+      class="flex flex-col gap-2 md:flex-row md:gap-4"
+    >
+      <span
+        id={`filter-${g.facet}`}
+        class="shrink-0 text-sm font-semibold text-text-primary md:leading-11 md:font-normal md:text-text-muted"
+      >
+        {g.legend}
+      </span>
+      <div class="flex flex-wrap gap-2">
+        {g.options.map((o) => (
+          <label class="group/option relative inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-text-muted/50 pr-2 pl-3.5 text-sm text-text-secondary outline-accent transition-colors select-none hover:border-accent hover:text-text-primary has-checked:border-text-primary has-checked:bg-text-primary has-checked:text-surface-0 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 data-none:border-dashed data-none:text-text-muted">
+            <input
+              type="checkbox"
+              autocomplete="off"
+              data-facet={g.facet}
+              data-label={o.label}
+              data-url-only={o.urlOnly}
+              value={o.value}
+              class="sr-only"
+            />
+            {o.label}
+            <span class="flex min-w-5 justify-center">
+              <span data-option-count class="text-text-muted group-has-checked/option:hidden" />
+              <svg
+                viewBox="0 0 16 16"
+                class="hidden h-4 w-4 group-has-checked/option:block"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                aria-hidden="true"
+              >
+                <path d="M4 4l8 8M12 4l-8 8"></path>
+              </svg>
+            </span>
+          </label>
+        ))}
+      </div>
+    </div>
+  ))}
+</div>

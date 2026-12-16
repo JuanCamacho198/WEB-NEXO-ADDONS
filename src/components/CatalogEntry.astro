@@ -1,0 +1,139 @@
+---
+import AddonIcon from '@/components/AddonIcon.astro';
+import { addonDetailHref, type AddonCategory, type AddonSeed } from '@/data/addons';
+import { t, type UiLocale } from '@/i18n';
+
+export interface Props {
+  addon: AddonSeed;
+  locale: UiLocale;
+}
+
+const { addon, locale } = Astro.props;
+
+const planned = addon.availability === 'planned';
+
+// Same category, same spine color, so a category can be followed down the list.
+const spines: Record<AddonCategory, { spine: string; band: string }> = {
+  'dominio-publico': { spine: 'bg-accent text-accent-ink', band: 'border-accent-ink' },
+  bibliotecas: { spine: 'bg-text-primary text-accent-ink', band: 'border-accent-ink' },
+  audiolibros: { spine: 'bg-accent-soft text-accent-ink', band: 'border-accent-ink' },
+  wikis: { spine: 'bg-accent-ink text-accent-soft', band: 'border-accent-soft' },
+  prensa: { spine: 'bg-border-subtle text-text-primary', band: 'border-text-muted' },
+  independientes: { spine: 'bg-text-muted text-surface-0', band: 'border-surface-0' },
+};
+const { spine, band } = spines[addon.category];
+
+const category = t(locale, `catalog.cat.${addon.category}`);
+
+const langLabels = {
+  es: t(locale, 'catalog.filter.langEs'),
+  en: t(locale, 'catalog.filter.langEn'),
+  multi: t(locale, 'catalog.filter.langMulti'),
+};
+// English capitalizes language names wherever they appear; Spanish does not.
+const languages = new Intl.ListFormat(locale, { type: 'conjunction' }).format(
+  addon.languages.map((l, i) =>
+    i > 0 && locale === 'es' ? langLabels[l].toLowerCase() : langLabels[l],
+  ),
+);
+
+const updatedOn = new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeZone: 'UTC' }).format(
+  new Date(addon.updatedAt),
+);
+
+const searchable = [
+  addon.name,
+  addon.author,
+  ...addon.catalogs.map((c) => c.name),
+  category,
+  addon.description[locale],
+].join(' ');
+---
+
+<li
+  data-entry
+  data-name={addon.name}
+  data-search={searchable}
+  data-cat={addon.category}
+  data-langs={addon.languages.join(',')}
+  data-resources={addon.resources.join(',')}
+  data-updated={addon.updatedAt}
+  class:list={[
+    'group relative grid grid-cols-[2.5rem_minmax(0,1fr)] gap-x-4 border-t sm:grid-cols-[3rem_minmax(0,1fr)] sm:gap-x-6',
+    planned
+      ? 'border-dashed border-text-muted/60 py-5'
+      : 'grid-rows-[auto_1fr] border-border-subtle py-6',
+  ]}
+>
+  {planned ? (
+    <span
+      class="flex h-20 items-center justify-center rounded-sm border border-dashed border-text-muted text-text-muted"
+      aria-hidden="true"
+    >
+      <AddonIcon icon={addon.icon} />
+    </span>
+  ) : (
+    <span
+      class={`row-span-2 flex min-h-28 flex-col items-center rounded-sm py-2.5 transition-transform duration-200 group-hover:-translate-y-1.5 motion-reduce:transition-none ${spine}`}
+      aria-hidden="true"
+    >
+      <span class={`h-[7px] w-full border-y-2 ${band}`} />
+      <AddonIcon icon={addon.icon} class="mt-4 h-6 w-6" />
+      <span class={`mt-auto w-full border-t-2 ${band}`} />
+    </span>
+  )}
+
+  <div class="min-w-0">
+    <h3
+      class={
+        planned
+          ? 'text-base leading-snug font-semibold text-text-secondary'
+          : 'font-serif text-2xl leading-tight font-bold tracking-tight text-text-primary'
+      }
+    >
+      <a
+        href={addonDetailHref(locale, addon.id)}
+        class="underline decoration-text-muted underline-offset-4 transition-colors group-hover:text-accent group-hover:decoration-accent group-active:text-accent-soft after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:rounded-sm focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-accent"
+      >
+        {addon.name}
+      </a>
+    </h3>
+    {addon.author !== addon.name && (
+      <p class="mt-1 text-sm text-text-muted">
+        {t(locale, 'catalog.author', { author: addon.author })}
+      </p>
+    )}
+    <p
+      class:list={[
+        'mt-2 max-w-prose leading-relaxed',
+        planned ? 'text-sm text-text-muted' : 'text-text-secondary',
+      ]}
+    >
+      {addon.description[locale]}
+    </p>
+    {planned && <p class="mt-2 text-sm text-text-secondary">{t(locale, 'catalog.tagPlanned')}</p>}
+  </div>
+
+  {!planned && (
+    <dl class="col-start-2 mt-3 flex flex-wrap content-start gap-x-5 gap-y-1 text-sm text-text-secondary">
+      <div>
+        <dt class="sr-only">{t(locale, 'catalog.filter.categories')}</dt>
+        <dd class="text-text-primary">{category}</dd>
+      </div>
+      <div>
+        <dt class="sr-only">{t(locale, 'catalog.filter.languages')}</dt>
+        <dd>{languages}</dd>
+      </div>
+      {addon.resources.includes('book-details') && (
+        <div>
+          <dt class="sr-only">{t(locale, 'catalog.filter.caps')}</dt>
+          <dd>{t(locale, 'catalog.filter.capDetails')}</dd>
+        </div>
+      )}
+      <div>
+        <dt class="sr-only">{t(locale, 'catalog.filter.updated')}</dt>
+        <dd class="text-text-muted">{t(locale, 'catalog.updatedOn', { date: updatedOn })}</dd>
+      </div>
+    </dl>
+  )}
+</li>

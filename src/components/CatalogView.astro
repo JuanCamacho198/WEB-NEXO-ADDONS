@@ -1,9 +1,8 @@
 ---
+import CatalogEntry from '@/components/CatalogEntry.astro';
+import CatalogFilters from '@/components/CatalogFilters.astro';
 import { ADDONS } from '@/data/addons';
-import type { AddonCategory } from '@/data/addons';
 import { t, type UiLocale } from '@/i18n';
-import AddonCard from '@/components/AddonCard.astro';
-import FilterSidebar from '@/components/FilterSidebar.astro';
 
 export interface Props {
   locale: UiLocale;
@@ -13,476 +12,527 @@ const { locale } = Astro.props;
 
 const submitHref = locale === 'es' ? '/enviar' : '/en/submit';
 
-// Two honest groups: addons that ship with NEXO (`builtin`) and addons
-// installable by URL from the community. `planned` entries keep their detail
-// pages and are listed later as an informational roadmap, but they must never
-// inflate the facet or result counts.
-const builtinAddons = ADDONS.filter((a) => a.availability === 'builtin');
-const communityAddons = ADDONS.filter((a) => a.availability === 'community');
-const catalogAddons = [...builtinAddons, ...communityAddons];
-const plannedAddons = ADDONS.filter((a) => a.availability === 'planned');
+// `planned` addons answer to search and filters in their own section, but they
+// never count as results.
+const builtin = ADDONS.filter((a) => a.availability === 'builtin');
+const community = ADDONS.filter((a) => a.availability === 'community');
+const planned = ADDONS.filter((a) => a.availability === 'planned');
 
-const categories: AddonCategory[] = [
-  'dominio-publico',
-  'bibliotecas',
-  'audiolibros',
-  'wikis',
-  'prensa',
-  'independientes',
-];
-
-const facetCategories = categories.map((c) => ({
-  value: c,
-  label: t(locale, `catalog.cat.${c}`),
-  count: catalogAddons.filter((a) => a.category === c).length,
-}));
-
-const facetLangs = [
-  {
-    value: 'es',
-    label: t(locale, 'catalog.langEs'),
-    count: catalogAddons.filter((a) => a.languages.includes('es') || a.languages.includes('multi'))
-      .length,
-  },
-  {
-    value: 'en',
-    label: t(locale, 'catalog.langEn'),
-    count: catalogAddons.filter((a) => a.languages.includes('en') || a.languages.includes('multi'))
-      .length,
-  },
-  {
-    value: 'multi',
-    label: t(locale, 'catalog.langMulti'),
-    count: catalogAddons.filter((a) => a.languages.includes('multi')).length,
-  },
-];
-
-const facetCaps = [
-  {
-    value: 'search',
-    label: t(locale, 'catalog.filter.capSearch'),
-    count: catalogAddons.filter((a) => a.resources.includes('search')).length,
-  },
-  {
-    value: 'book-details',
-    label: t(locale, 'catalog.filter.capDetails'),
-    count: catalogAddons.filter((a) => a.resources.includes('book-details')).length,
-  },
-];
-
-const now = Date.now();
-const DAY = 86400000;
-const facetUpdated = [
-  {
-    value: '30',
-    label: t(locale, 'catalog.filter.updated30'),
-    count: catalogAddons.filter((a) => now - new Date(a.updatedAt).getTime() <= 30 * DAY).length,
-  },
-  {
-    value: '90',
-    label: t(locale, 'catalog.filter.updated90'),
-    count: catalogAddons.filter((a) => now - new Date(a.updatedAt).getTime() <= 90 * DAY).length,
-  },
-];
+const heading =
+  'font-serif text-2xl leading-tight font-bold tracking-tight text-text-primary lg:text-3xl';
+const aside = 'grid gap-x-8 gap-y-5 md:grid-cols-2 lg:gap-x-16';
+const quietLink =
+  'inline-flex min-h-11 items-center rounded-sm text-text-secondary underline decoration-text-muted underline-offset-4 outline-accent transition-colors hover:text-text-primary hover:decoration-accent focus-visible:outline-2 focus-visible:outline-offset-2 active:text-accent';
+const solidButton =
+  'inline-flex min-h-12 cursor-pointer items-center justify-center rounded-lg bg-accent px-7 text-base font-semibold text-accent-ink outline-accent transition hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-offset-4 active:translate-y-px active:bg-accent';
+const control =
+  'min-h-12 w-full rounded-lg border border-text-muted/70 bg-surface-1 text-base text-text-primary scheme-dark outline-accent transition-colors hover:border-text-secondary focus-visible:outline-2 focus-visible:outline-offset-2';
 ---
 
-<div class="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-12" data-catalog-root>
-  <header class="flex flex-col gap-2">
-    <h1 class="font-serif text-4xl font-bold text-text-primary">{t(locale, 'catalog.title')}</h1>
-    <p class="max-w-2xl text-text-secondary">{t(locale, 'catalog.subtitle')}</p>
-  </header>
+<div class="mx-auto max-w-6xl px-4 pt-10 pb-20 md:pt-14 lg:pb-28" data-catalog-root>
+  <h1 class="font-serif text-4xl leading-none font-bold tracking-tight text-balance text-text-primary sm:text-5xl lg:text-6xl">
+    {t(locale, 'catalog.title')}
+  </h1>
+  <p class="mt-4 max-w-prose text-base leading-relaxed text-pretty text-text-secondary lg:text-lg">
+    {t(locale, 'catalog.subtitle')}
+  </p>
 
-  <button
-    type="button"
-    data-drawer-trigger
-    aria-expanded="false"
-    aria-controls="filter-drawer"
-    class="lg:hidden self-start rounded-lg border border-border-subtle px-4 py-2 text-sm text-text-secondary transition hover:border-accent hover:text-accent"
-  >
-    {t(locale, 'catalog.filter.openFilters')}
-  </button>
-
-  <div class="lg:flex lg:items-start lg:gap-8">
-    <aside class="hidden w-64 shrink-0 lg:block lg:sticky lg:top-4">
-      <div class="rounded-xl border border-border-subtle bg-surface-1 p-4">
-        <FilterSidebar
-          locale={locale}
-          categories={facetCategories}
-          langs={facetLangs}
-          caps={facetCaps}
-          updated={facetUpdated}
+  <div class="mt-8 flex flex-col gap-4 lg:mt-10 noscript:hidden">
+    <div class="grid grid-cols-[auto_1fr] gap-3 md:grid-cols-[1fr_auto] md:gap-6">
+      <div class="relative col-span-2 md:col-span-1">
+        <svg
+          class="pointer-events-none absolute top-1/2 left-4 h-5 w-5 -translate-y-1/2 text-text-muted"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          aria-hidden="true"
+        >
+          <circle cx="11" cy="11" r="7"></circle>
+          <path d="M20 20l-3.5-3.5"></path>
+        </svg>
+        <input
+          data-search-input
+          type="search"
+          autocomplete="off"
+          spellcheck="false"
+          placeholder={t(locale, 'catalog.searchPlaceholder')}
+          aria-label={t(locale, 'catalog.searchAria')}
+          aria-keyshortcuts="/"
+          class={`peer pr-4 pl-12 placeholder:text-text-muted ${control}`}
         />
+        <kbd
+          class="pointer-events-none absolute top-1/2 right-4 hidden -translate-y-1/2 rounded-sm border border-text-muted/70 px-2 py-0.5 font-sans text-sm text-text-muted peer-not-placeholder-shown:invisible peer-focus:invisible md:block"
+          aria-hidden="true"
+        >
+          /
+        </kbd>
       </div>
-    </aside>
 
-    <div class="min-w-0 flex-1">
-      <div class="flex flex-col gap-3 sm:flex-row">
-        <label class="relative flex-1">
-          <span class="sr-only">{t(locale, 'catalog.searchAria')}</span>
+      <button
+        type="button"
+        data-drawer-open
+        aria-haspopup="dialog"
+        class={`inline-flex cursor-pointer items-center justify-center gap-2 px-6 md:hidden ${control}`}
+      >
+        {t(locale, 'catalog.filter.title')}
+        <span
+          data-active-count
+          hidden
+          class="min-w-6 rounded-sm bg-text-primary px-1.5 text-center text-sm leading-6 font-semibold text-surface-0"
+        />
+      </button>
+
+      <label class="flex items-center gap-3">
+        <span class="text-sm text-text-muted max-md:sr-only">{t(locale, 'catalog.sortLabel')}</span>
+        <select data-sort-select autocomplete="off" class={`cursor-pointer px-3 ${control}`}>
+          <option value="relevance">{t(locale, 'catalog.sortRelevance')}</option>
+          <option value="name">{t(locale, 'catalog.sortName')}</option>
+          <option value="updated">{t(locale, 'catalog.sortUpdated')}</option>
+        </select>
+      </label>
+    </div>
+
+    <div data-filters-inline class="max-md:hidden">
+      <CatalogFilters locale={locale} />
+    </div>
+
+    <ul
+      data-active-list
+      aria-label={t(locale, 'catalog.filter.active')}
+      class="flex flex-wrap gap-2 empty:hidden md:hidden"
+    ></ul>
+    <template data-active-template>
+      <li>
+        <button
+          type="button"
+          class="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg bg-text-primary pr-3 pl-3.5 text-sm text-surface-0 outline-accent focus-visible:outline-2 focus-visible:outline-offset-2"
+        >
+          <span></span>
           <svg
-            class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-text-muted"
-            viewBox="0 0 24 24"
+            viewBox="0 0 16 16"
+            class="h-4 w-4"
             fill="none"
             stroke="currentColor"
             stroke-width="2"
+            stroke-linecap="round"
             aria-hidden="true"
           >
-            <circle cx="11" cy="11" r="7"></circle>
-            <path d="M20 20l-3.5-3.5"></path>
+            <path d="M4 4l8 8M12 4l-8 8"></path>
           </svg>
-          <input
-            data-search-input
-            type="search"
-            placeholder={t(locale, 'catalog.searchPlaceholder')}
-            aria-label={t(locale, 'catalog.searchAria')}
-            class="w-full rounded-lg border border-border-subtle bg-surface-1 py-2.5 pl-10 pr-12 text-sm text-text-primary placeholder:text-text-muted focus:border-accent focus:outline-none"
-          />
-          <kbd class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 rounded border border-border-subtle px-1.5 py-0.5 font-sans text-xs text-text-muted">
-            /
-          </kbd>
-        </label>
-        <label class="flex items-center gap-2 text-sm text-text-secondary">
-          <span>{t(locale, 'catalog.sortLabel')}</span>
-          <select
-            data-sort-select
-            class="rounded-lg border border-border-subtle bg-surface-1 px-3 py-2.5 text-sm text-text-primary focus:border-accent focus:outline-none"
-          >
-            <option value="relevance">{t(locale, 'catalog.sortRelevance')}</option>
-            <option value="name">{t(locale, 'catalog.sortName')}</option>
-            <option value="updated">{t(locale, 'catalog.sortUpdated')}</option>
-          </select>
-        </label>
-      </div>
-
-      <div class="mt-2 flex justify-end">
-        <span data-count class="text-sm text-text-muted">
-          {t(locale, 'catalog.count', { n: catalogAddons.length })}
-        </span>
-      </div>
-
-      <div data-grid class="mt-4 flex flex-col gap-8">
-        <section data-group="builtin" class="flex flex-col gap-3">
-          <h2 class="font-sans text-lg font-semibold text-text-primary">
-            {t(locale, 'catalog.groupBuiltin')}
-          </h2>
-          <div data-group-grid class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {builtinAddons.map((addon) => (
-              <AddonCard addon={addon} locale={locale} />
-            ))}
-          </div>
-        </section>
-
-        <section data-group="community" class="flex flex-col gap-3">
-          <h2 class="font-sans text-lg font-semibold text-text-primary">
-            {t(locale, 'catalog.groupCommunity')}
-          </h2>
-          {communityAddons.length > 0 ? (
-            <div data-group-grid class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {communityAddons.map((addon) => (
-                <AddonCard addon={addon} locale={locale} />
-              ))}
-            </div>
-          ) : (
-            <div
-              data-community-empty
-              class="flex flex-col items-center gap-3 rounded-xl border border-dashed border-border-subtle px-4 py-12 text-center"
-            >
-              <p class="font-sans text-lg font-semibold text-text-primary">
-                {t(locale, 'catalog.communityEmptyTitle')}
-              </p>
-              <p class="max-w-md text-sm text-text-secondary">
-                {t(locale, 'catalog.communityEmptySub')}
-              </p>
-              <a
-                href={submitHref}
-                class="mt-1 rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-accent-ink transition hover:brightness-110"
-              >
-                {t(locale, 'catalog.submitAddon')}
-              </a>
-            </div>
-          )}
-        </section>
-      </div>
-
-      <section
-        data-roadmap
-        class="mt-8 flex flex-col gap-3 rounded-xl border border-dashed border-border-subtle bg-surface-2/40 p-5"
-      >
-        <div class="flex items-center gap-2">
-          <span
-            class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-surface-2 text-text-muted"
-            aria-hidden="true"
-          >
-            <svg
-              class="h-4 w-4"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-            >
-              <circle cx="12" cy="12" r="9"></circle>
-              <path d="M12 7v5l3 2"></path>
-            </svg>
-          </span>
-          <h2 class="font-sans text-lg font-semibold text-text-primary">
-            {t(locale, 'catalog.roadmapTitle')}
-          </h2>
-        </div>
-        <p class="max-w-2xl text-sm text-text-secondary">{t(locale, 'catalog.roadmapSub')}</p>
-        <div class="grid grid-cols-1 gap-4 opacity-80 sm:grid-cols-2 lg:grid-cols-4">
-          {plannedAddons.map((addon) => (
-            <AddonCard addon={addon} locale={locale} />
-          ))}
-        </div>
-      </section>
-    </div>
-  </div>
-
-  <div
-    id="filter-drawer"
-    hidden
-    class="fixed inset-0 z-50 lg:hidden"
-    role="dialog"
-    aria-modal="true"
-    aria-label={t(locale, 'catalog.filter.title')}
-  >
-    <div data-drawer-backdrop class="absolute inset-0 bg-black/40"></div>
-    <div class="absolute inset-x-0 bottom-0 max-h-[80vh] overflow-y-auto rounded-t-2xl border border-border-subtle bg-surface-1 p-4">
-      <div class="mb-2 flex items-center justify-between">
-        <p class="font-sans text-sm font-semibold text-text-primary">
-          {t(locale, 'catalog.filter.title')}
-        </p>
-        <button
-          type="button"
-          data-drawer-close
-          aria-label={t(locale, 'catalog.filter.closeFilters')}
-          class="rounded-lg border border-border-subtle px-3 py-1.5 text-sm text-text-secondary transition hover:border-accent hover:text-accent"
-        >
-          ×
         </button>
-      </div>
-      <FilterSidebar
-        locale={locale}
-        categories={facetCategories}
-        langs={facetLangs}
-        caps={facetCaps}
-        updated={facetUpdated}
-      />
+      </li>
+    </template>
+
+    <div class="flex min-h-11 flex-wrap items-center gap-x-6">
+      <p
+        data-count
+        role="status"
+        tabindex="-1"
+        class="rounded-sm text-sm text-text-secondary outline-accent focus-visible:outline-2 focus-visible:outline-offset-4"
+      ></p>
+      <button type="button" data-clear hidden class={`cursor-pointer text-sm ${quietLink}`}>
+        {t(locale, 'catalog.clearAll')}
+      </button>
     </div>
   </div>
 
-  <div
-    data-empty
-    hidden
-    class="flex flex-col items-center gap-3 rounded-xl border border-dashed border-border-subtle px-4 py-16 text-center"
-  >
-    <span class="flex h-12 w-12 items-center justify-center rounded-full bg-surface-2 text-text-muted">
-      <svg
-        class="h-6 w-6"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="1.8"
-        aria-hidden="true"
-      >
-        <circle cx="11" cy="11" r="7"></circle>
-        <path d="M20 20l-3.5-3.5"></path>
-      </svg>
-    </span>
-    <p class="font-sans text-lg font-semibold text-text-primary">
-      {t(locale, 'catalog.emptyTitle')}
+  <div data-empty hidden class="mt-4 border-t border-border-subtle pt-8">
+    <h2 class={heading}>{t(locale, 'catalog.emptyTitle')}</h2>
+    <p data-empty-none class="mt-3 max-w-prose leading-relaxed text-text-secondary">
+      {t(locale, 'catalog.emptySub')}
     </p>
-    <p class="text-sm text-text-secondary">{t(locale, 'catalog.emptySub')}</p>
-    <div class="flex gap-2 pt-1">
-      <button
-        data-clear
-        class="rounded-lg border border-border-subtle px-4 py-2 text-sm text-text-secondary transition hover:border-accent hover:text-accent"
-      >
-        {t(locale, 'catalog.clearFilters')}
+    <p data-empty-planned hidden class="mt-3 max-w-prose leading-relaxed text-text-secondary">
+      {t(locale, 'catalog.emptyPlannedSub')}
+    </p>
+    <div class="mt-5 flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-6">
+      <button type="button" data-clear="empty" class={solidButton}>
+        {t(locale, 'catalog.clearAll')}
       </button>
-      <a
-        href={submitHref}
-        class="rounded-lg bg-accent px-4 py-2 text-sm font-semibold text-accent-ink transition hover:brightness-110"
-      >
+      <a data-empty-none href={submitHref} class={quietLink}>
         {t(locale, 'catalog.submitAddon')}
       </a>
     </div>
   </div>
+
+  {builtin.length > 0 && (
+    <section data-section="working" aria-labelledby="catalog-builtin" class="mt-6">
+      <h2 id="catalog-builtin" class={heading}>
+        {t(locale, 'catalog.groupBuiltin')}
+      </h2>
+      <ul class="mt-4 grid md:grid-cols-2 md:gap-x-8 lg:gap-x-16">
+        {builtin.map((addon) => (
+          <CatalogEntry addon={addon} locale={locale} />
+        ))}
+      </ul>
+    </section>
+  )}
+
+  {community.length > 0 ? (
+    <section data-section="working" aria-labelledby="catalog-community" class="mt-12">
+      <h2 id="catalog-community" class={heading}>
+        {t(locale, 'catalog.groupCommunity')}
+      </h2>
+      <ul class="mt-4 grid md:grid-cols-2 md:gap-x-8 lg:gap-x-16">
+        {community.map((addon) => (
+          <CatalogEntry addon={addon} locale={locale} />
+        ))}
+      </ul>
+    </section>
+  ) : (
+    <section
+      data-community-empty
+      aria-labelledby="catalog-community"
+      class={`border-t border-border-subtle py-8 ${aside}`}
+    >
+      <h2 id="catalog-community" class={heading}>
+        {t(locale, 'catalog.groupCommunity')}
+      </h2>
+      <div>
+        <p class="max-w-prose leading-relaxed text-text-secondary">
+          {t(locale, 'catalog.communityEmptySub')}
+        </p>
+        <a href={submitHref} class={`mt-1 ${quietLink}`}>
+          {t(locale, 'catalog.submitAddon')}
+        </a>
+      </div>
+    </section>
+  )}
+
+  {planned.length > 0 && (
+    <section data-section="planned" aria-labelledby="catalog-planned" class={`mt-14 ${aside}`}>
+      <div>
+        <h2 id="catalog-planned" class={heading}>
+          {t(locale, 'catalog.roadmapTitle')}
+        </h2>
+        <p class="mt-3 max-w-sm leading-relaxed text-text-secondary">
+          {t(locale, 'catalog.roadmapSub')}
+        </p>
+      </div>
+      <ul>
+        {planned.map((addon) => (
+          <CatalogEntry addon={addon} locale={locale} />
+        ))}
+      </ul>
+    </section>
+  )}
+
+  <dialog
+    data-drawer
+    aria-labelledby="filter-drawer-title"
+    class="mt-auto max-h-[85dvh] w-full max-w-none flex-col rounded-t-xl border-t border-text-muted/50 bg-surface-1 text-text-primary scheme-dark transition-transform duration-200 ease-out backdrop:bg-black/60 open:flex motion-reduce:transition-none starting:open:translate-y-full"
+  >
+    <div class="flex items-center justify-between border-b border-border-subtle py-2 pr-2 pl-4">
+      <h2 id="filter-drawer-title" class="font-serif text-2xl font-bold tracking-tight">
+        {t(locale, 'catalog.filter.title')}
+      </h2>
+      <button
+        type="button"
+        data-drawer-close
+        aria-label={t(locale, 'catalog.filter.closeFilters')}
+        class="flex h-11 w-11 cursor-pointer items-center justify-center rounded-lg text-text-secondary outline-accent transition-colors hover:text-text-primary focus-visible:outline-2 focus-visible:-outline-offset-2"
+      >
+        <svg
+          viewBox="0 0 16 16"
+          class="h-5 w-5"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          aria-hidden="true"
+        >
+          <path d="M3 3l10 10M13 3L3 13"></path>
+        </svg>
+      </button>
+    </div>
+    <div data-drawer-body class="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-5"></div>
+    <div class="border-t border-border-subtle px-4 pt-1 pb-4">
+      <div class="flex min-h-11 items-center justify-between gap-4">
+        <p data-count role="status" class="text-sm text-text-secondary"></p>
+        <button type="button" data-clear hidden class={`cursor-pointer text-sm ${quietLink}`}>
+          {t(locale, 'catalog.clearAll')}
+        </button>
+      </div>
+      <button type="button" data-drawer-close class={`mt-1 w-full ${solidButton}`}>
+        {t(locale, 'catalog.filter.showResults')}
+      </button>
+    </div>
+  </dialog>
 </div>
 
 <script
   define:vars={{
-    countTemplate: t(locale, 'catalog.count'),
+    countMany: t(locale, 'catalog.count'),
     countOne: t(locale, 'catalog.countOne'),
+    countFiltered: t(locale, 'catalog.countFiltered'),
+    countPlanned: t(locale, 'catalog.countPlanned'),
+    removeFilter: t(locale, 'catalog.filter.remove'),
   }}
 >
   const root = document.querySelector('[data-catalog-root]');
-  const search = root.querySelector('[data-search-input]');
-  const sort = root.querySelector('[data-sort-select]');
-  const grid = root.querySelector('[data-grid]');
-  const empty = root.querySelector('[data-empty]');
-  const countEl = root.querySelector('[data-count]');
-  const cards = [...grid.querySelectorAll('[data-card]')];
-  const groupGrids = [...grid.querySelectorAll('[data-group-grid]')];
-  const trigger = root.querySelector('[data-drawer-trigger]');
-  const drawer = root.querySelector('#filter-drawer');
-  const closeBtn = root.querySelector('[data-drawer-close]');
-  const backdrop = root.querySelector('[data-drawer-backdrop]');
+  const $ = (selector) => root.querySelector(selector);
+  const $$ = (selector) => [...root.querySelectorAll(selector)];
 
-  function allInputs(facet) {
-    return [...root.querySelectorAll(`input[data-facet="${facet}"]`)];
+  const search = $('[data-search-input]');
+  const sort = $('[data-sort-select]');
+  const drawer = $('[data-drawer]');
+  const drawerOpen = $('[data-drawer-open]');
+  const filters = $('[data-filters]');
+  const filtersInline = $('[data-filters-inline]');
+  const activeList = $('[data-active-list]');
+  const inputs = $$('input[data-facet]');
+  const FACETS = ['cat', 'lang', 'cap', 'upd'];
+  const DAY = 86400000;
+
+  const fold = (text) => text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  const fill = (template, values) =>
+    template.replace(/\{\{(\w+)\}\}/g, (_, key) => String(values[key]));
+
+  const entries = $$('[data-entry]').map((el, index) => ({
+    el,
+    index,
+    list: el.parentElement,
+    working: el.closest('[data-section]').dataset.section === 'working',
+    text: fold(el.dataset.search),
+    name: el.dataset.name,
+    cat: el.dataset.cat,
+    langs: el.dataset.langs.split(','),
+    caps: el.dataset.resources.split(','),
+    updated: el.dataset.updated,
+  }));
+  const working = entries.filter((e) => e.working);
+
+  const tests = {
+    cat: (e, value) => e.cat === value,
+    lang: (e, value) => e.langs.includes(value) || e.langs.includes('multi'),
+    cap: (e, value) => e.caps.includes(value),
+    upd: (e, value) => Date.now() - new Date(e.updated).getTime() <= Number(value) * DAY,
+  };
+
+  function matches(entry, state) {
+    if (!state.words.every((word) => entry.text.includes(word))) return false;
+    return FACETS.every((facet) => {
+      const selected = state[facet];
+      if (selected.length === 0) return true;
+      const test = (value) => tests[facet](entry, value);
+      return facet === 'cap' ? selected.every(test) : selected.some(test);
+    });
   }
-  function selSet(facet) {
-    return new Set(
-      allInputs(facet)
-        .filter((i) => i.checked)
-        .map((i) => i.value),
-    );
-  }
-  function matchLangAny(cardLangs, sel) {
-    if (sel.size === 0) return true;
-    const langs = cardLangs.split(',');
-    for (const f of sel) {
-      if (f === 'multi' ? langs.includes('multi') : langs.includes(f) || langs.includes('multi'))
-        return true;
-    }
-    return false;
-  }
-  function daysSince(card) {
-    return Math.max(0, (Date.now() - new Date(card.dataset.updated).getTime()) / 86400000);
-  }
+
   function readState() {
-    const updInput = root.querySelector('input[data-facet="upd"]:checked');
-    return {
-      q: search.value.trim().toLowerCase(),
-      cats: selSet('cat'),
-      langs: selSet('lang'),
-      caps: selSet('cap'),
-      upd: updInput ? updInput.value : 'all',
-      sort: sort.value,
-    };
+    const state = { words: fold(search.value).split(/\s+/).filter(Boolean) };
+    for (const facet of FACETS) {
+      state[facet] = inputs
+        .filter((i) => i.dataset.facet === facet && i.checked)
+        .map((i) => i.value);
+    }
+    return state;
+  }
+
+  const addonCount = (n) => (n === 1 ? countOne : fill(countMany, { n }));
+
+  // A group is offered only when one of its options splits the working addons;
+  // otherwise it cannot narrow the list. Options applied through the URL are
+  // always shown, so they can be removed.
+  function offerOptions() {
+    for (const group of $$('[data-filter-group]')) {
+      const options = [...group.querySelectorAll('input')].map((input) => ({
+        input,
+        n: input.hasAttribute('data-url-only')
+          ? 0
+          : working.filter((e) => tests[input.dataset.facet](e, input.value)).length,
+      }));
+      const narrows = options.some(({ n }) => n > 0 && n < working.length);
+      for (const { input, n } of options) {
+        input.parentElement.hidden = !input.checked && !(narrows && n > 0);
+      }
+      group.hidden = !group.querySelector('label:not([hidden])');
+    }
+    const none = !$('[data-filter-group]:not([hidden])');
+    filtersInline.hidden = none;
+    drawerOpen.hidden = none;
+  }
+
+  function updateOptionCounts(state) {
+    for (const input of inputs) {
+      const { facet, label } = input.dataset;
+      const selected = facet === 'cap' ? [...state.cap, input.value] : [input.value];
+      const n = working.filter((e) => matches(e, { ...state, [facet]: selected })).length;
+      input.parentElement.toggleAttribute('data-none', n === 0 && !input.checked);
+      input.parentElement.querySelector('[data-option-count]').textContent = String(n);
+      input.setAttribute('aria-label', `${label}, ${addonCount(n)}`);
+    }
+  }
+
+  // Where focus goes when the control that had it disappears.
+  function focusFallback() {
+    $(drawer.open ? '[data-drawer-close]' : '[data-count]').focus();
+  }
+
+  function renderActive() {
+    const checked = inputs.filter((i) => i.checked);
+    activeList.replaceChildren(
+      ...checked.map((input, position) => {
+        const item = $('[data-active-template]').content.cloneNode(true);
+        const button = item.querySelector('button');
+        const { label } = input.dataset;
+        button.querySelector('span').textContent = label;
+        button.setAttribute('aria-label', fill(removeFilter, { label }));
+        button.addEventListener('click', () => {
+          input.checked = false;
+          apply();
+          const left = activeList.querySelectorAll('button');
+          if (left.length) left[Math.min(position, left.length - 1)].focus();
+          else focusFallback();
+        });
+        return item;
+      }),
+    );
+    const badge = $('[data-active-count]');
+    badge.textContent = String(checked.length);
+    badge.hidden = checked.length === 0;
+  }
+
+  let order = 'relevance';
+  function applyOrder() {
+    if (sort.value === order) return;
+    order = sort.value;
+    const compare = {
+      relevance: (a, b) => a.index - b.index,
+      name: (a, b) => a.name.localeCompare(b.name),
+      updated: (a, b) => b.updated.localeCompare(a.updated) || a.index - b.index,
+    }[order];
+    for (const entry of [...entries].sort(compare)) entry.list.append(entry.el);
+  }
+
+  function writeUrl(state) {
+    const params = new URLSearchParams(location.search);
+    for (const key of ['q', 'kind', 'sort', ...FACETS]) params.delete(key);
+    if (state.words.length) params.set('q', search.value.trim());
+    for (const facet of FACETS) {
+      if (state[facet].length) params.set(facet, state[facet].join(','));
+    }
+    if (order !== 'relevance') params.set('sort', order);
+    const query = params.toString().replaceAll('%2C', ',');
+    history.replaceState(null, '', location.pathname + (query && `?${query}`) + location.hash);
   }
 
   function apply() {
     const state = readState();
-    const visible = [];
-    for (const c of cards) {
-      const resources = (c.dataset.resources || '').split(',');
-      const capsOk = state.caps.size === 0 || [...state.caps].every((r) => resources.includes(r));
-      const ok =
-        (!state.q || c.dataset.search.includes(state.q)) &&
-        (state.cats.size === 0 || state.cats.has(c.dataset.cat)) &&
-        matchLangAny(c.dataset.langs, state.langs) &&
-        capsOk &&
-        (state.upd === 'all' || daysSince(c) <= Number(state.upd));
-      c.style.display = ok ? '' : 'none';
-      if (ok) visible.push(c);
-    }
-    // Sort inside each group so the builtin/community sections stay intact.
-    for (const g of groupGrids) {
-      const groupVisible = visible.filter((c) => g.contains(c));
-      groupVisible.sort((a, b) => {
-        if (state.sort === 'name') return a.dataset.name.localeCompare(b.dataset.name);
-        if (state.sort === 'updated') return b.dataset.updated.localeCompare(a.dataset.updated);
-        return 0;
-      });
-      for (const c of groupVisible) g.appendChild(c);
-    }
-    empty.hidden = visible.length > 0;
-    countEl.textContent =
-      visible.length === 1 ? countOne : countTemplate.replace('{{n}}', String(visible.length));
+    const filtered = state.words.length > 0 || FACETS.some((facet) => state[facet].length > 0);
+    applyOrder();
 
-    const params = new URLSearchParams();
-    if (state.q) params.set('q', state.q);
-    if (state.cats.size) params.set('cat', [...state.cats].join(','));
-    if (state.langs.size) params.set('lang', [...state.langs].join(','));
-    if (state.caps.size) params.set('cap', [...state.caps].join(','));
-    if (state.upd !== 'all') params.set('upd', state.upd);
-    if (state.sort !== 'relevance') params.set('sort', state.sort);
-    const qs = params.toString();
-    history.replaceState(null, '', location.pathname + (qs ? '?' + qs : ''));
+    for (const entry of entries) entry.el.hidden = !matches(entry, state);
+    const visible = entries.filter((e) => !e.el.hidden);
+    const found = visible.filter((e) => e.working).length;
+    const foundPlanned = visible.length - found;
+
+    for (const section of $$('[data-section]')) {
+      section.hidden = !section.querySelector('[data-entry]:not([hidden])');
+    }
+    const communityEmpty = $('[data-community-empty]');
+    if (communityEmpty) communityEmpty.hidden = filtered;
+
+    const nothing = filtered && found === 0;
+    $('[data-empty]').hidden = !nothing;
+    for (const el of $$('[data-empty-none]')) el.hidden = foundPlanned > 0;
+    $('[data-empty-planned]').hidden = foundPlanned === 0;
+
+    let summary = addonCount(working.length);
+    if (filtered) {
+      summary = fill(countFiltered, { n: found, total: summary });
+      if (foundPlanned) summary += fill(countPlanned, { n: foundPlanned });
+    }
+    for (const el of $$('[data-count]')) {
+      if (el.textContent !== summary) el.textContent = summary;
+    }
+    // The empty state brings its own clear button.
+    for (const el of $$('[data-clear]:not([data-clear="empty"])')) {
+      el.hidden = !filtered || (nothing && !drawer.contains(el));
+    }
+
+    offerOptions();
+    updateOptionCounts(state);
+    renderActive();
+    writeUrl(state);
   }
 
-  function syncTwins(input) {
-    allInputs(input.dataset.facet).forEach((i) => {
-      if (i.value === input.value && i.type === input.type) i.checked = input.checked;
+  for (const input of inputs) {
+    input.addEventListener('change', () => {
+      if (input.dataset.facet === 'upd' && input.checked) {
+        for (const other of inputs) {
+          if (other.dataset.facet === 'upd' && other !== input) other.checked = false;
+        }
+      }
+      apply();
+      if (input.parentElement.hidden) focusFallback();
+    });
+  }
+  search.addEventListener('input', apply);
+  sort.addEventListener('change', apply);
+
+  for (const button of $$('[data-clear]')) {
+    button.addEventListener('click', () => {
+      search.value = '';
+      for (const input of inputs) input.checked = false;
+      apply();
+      focusFallback();
     });
   }
 
-  root.addEventListener('change', (e) => {
-    const input = e.target.closest('input[data-facet]');
-    if (!input) return;
-    if (input.dataset.facet === 'upd' && input.checked) {
-      allInputs('upd').forEach((i) => {
-        if (i.value !== input.value) i.checked = false;
-      });
-    }
-    syncTwins(input);
-    apply();
+  // The filters exist once in the page: they move into the dialog while it is
+  // open and back to the toolbar when it closes.
+  drawerOpen.addEventListener('click', () => {
+    $('[data-drawer-body]').append(filters);
+    document.documentElement.classList.add('overflow-hidden');
+    drawer.showModal();
+  });
+  drawer.addEventListener('close', () => {
+    filtersInline.append(filters);
+    document.documentElement.classList.remove('overflow-hidden');
+  });
+  drawer.addEventListener('click', (event) => {
+    if (event.target === drawer || event.target.closest('[data-drawer-close]')) drawer.close();
+  });
+  drawer.addEventListener('keydown', (event) => {
+    if (event.key !== 'Tab') return;
+    const stops = [...drawer.querySelectorAll('button, input')].filter(
+      (el) => el.getClientRects().length > 0,
+    );
+    const [first, last] = [stops[0], stops[stops.length - 1]];
+    if (document.activeElement !== (event.shiftKey ? first : last)) return;
+    event.preventDefault();
+    (event.shiftKey ? last : first).focus();
+  });
+  matchMedia('(min-width: 48rem)').addEventListener('change', (event) => {
+    if (event.matches && drawer.open) drawer.close();
   });
 
-  search.addEventListener('input', () => {
-    apply();
-  });
-  sort.addEventListener('change', () => {
-    apply();
-  });
-
-  function clearAll() {
-    search.value = '';
-    sort.value = 'relevance';
-    root.querySelectorAll('input[data-facet]').forEach((i) => {
-      i.checked = i.dataset.facet === 'upd' && i.value === 'all';
-    });
-    apply();
-  }
-  root.querySelector('[data-clear]').addEventListener('click', clearAll);
-  root.querySelectorAll('[data-facet-clear]').forEach((b) => b.addEventListener('click', clearAll));
-
-  function openDrawer(open) {
-    drawer.hidden = !open;
-    trigger.setAttribute('aria-expanded', String(open));
-    if (open) {
-      const first = drawer.querySelector('input, button');
-      if (first) first.focus();
-    } else {
-      trigger.focus();
-    }
-  }
-  trigger.addEventListener('click', () => openDrawer(drawer.hidden));
-  closeBtn.addEventListener('click', () => openDrawer(false));
-  backdrop.addEventListener('click', () => openDrawer(false));
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && !drawer.hidden) {
-      openDrawer(false);
-      return;
-    }
-    if (e.key === '/' && document.activeElement !== search && !e.metaKey && !e.ctrlKey) {
-      e.preventDefault();
+  document.addEventListener('keydown', (event) => {
+    if (drawer.open || event.ctrlKey || event.metaKey || event.altKey) return;
+    if (event.key === '/' && document.activeElement !== search) {
+      event.preventDefault();
       search.focus();
+      search.select();
+    }
+    if (event.key === 'Escape' && document.activeElement === search) {
+      event.preventDefault();
+      if (!search.value) return search.blur();
+      search.value = '';
+      apply();
     }
   });
 
-  // Load-time URL parse (?kind= is parsed and ignored for back-compat)
   const params = new URLSearchParams(location.search);
-  for (const facet of ['cat', 'lang', 'cap']) {
-    const tokens = (params.get(facet) || '').split(',').filter(Boolean);
-    for (const tk of tokens) {
-      allInputs(facet).forEach((i) => {
-        if (i.value === tk) i.checked = true;
-      });
-    }
+  for (const input of inputs) {
+    const values = (params.get(input.dataset.facet) ?? '').split(',');
+    input.checked =
+      input.dataset.facet === 'upd' ? values[0] === input.value : values.includes(input.value);
   }
-  const updParam = params.get('upd');
-  if (updParam === '30' || updParam === '90') {
-    allInputs('upd').forEach((i) => {
-      i.checked = i.value === updParam;
-    });
-  }
-  const qParam = params.get('q');
-  if (qParam) search.value = qParam;
-  const sortParam = params.get('sort');
-  if (sortParam === 'name' || sortParam === 'updated' || sortParam === 'relevance')
-    sort.value = sortParam;
+  search.value = params.get('q') ?? '';
+  const requestedOrder = params.get('sort');
+  if ([...sort.options].some((o) => o.value === requestedOrder)) sort.value = requestedOrder;
+
   apply();
 </script>
