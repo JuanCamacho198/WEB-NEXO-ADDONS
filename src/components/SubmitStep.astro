@@ -1,4 +1,6 @@
 ---
+import { sectionTitle } from '@/components/styles';
+
 export interface Props {
   n: number;
   id: string;
@@ -19,10 +21,7 @@ const { n, id, title, spine } = Astro.props;
     <span class="mt-auto h-0.5 w-full bg-accent-ink" />
   </span>
   <div class="min-w-0 pb-1 lg:pr-10">
-    <h2
-      id={id}
-      class="scroll-mt-10 font-serif text-2xl leading-tight font-bold tracking-tight text-balance text-text-primary lg:text-3xl"
-    >
+    <h2 id={id} class={`scroll-mt-10 ${sectionTitle}`}>
       {title}
     </h2>
     <slot />

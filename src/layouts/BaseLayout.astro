@@ -2,11 +2,12 @@
 import '@/styles/global.css';
 import Nav from '@/components/Nav.astro';
 import Footer from '@/components/Footer.astro';
-import { getLocaleFromUrl } from '@/i18n';
+import { getLocaleFromUrl, t } from '@/i18n';
 
 interface Props {
-  title?: string;
-  description?: string;
+  /** The site name is added to it. */
+  title: string;
+  description: string;
   canonicalPath?: string;
   alternateEs?: string;
   alternateEn?: string;
@@ -18,8 +19,8 @@ interface Props {
 }
 
 const {
-  title = 'NEXO',
-  description = 'Lee a tu manera: libros y addons sin salir de la app.',
+  title,
+  description,
   canonicalPath,
   alternateEs,
   alternateEn,
@@ -35,6 +36,8 @@ const {
 } = Astro.props;
 
 const locale = Astro.props.locale ?? getLocaleFromUrl(Astro.url);
+const siteName = `${t(locale, 'brand.name')} ${t(locale, 'brand.addons')}`;
+const pageTitle = `${title} — ${siteName}`;
 const site = (Astro.site?.href ?? '').replace(/\/$/, '');
 const abs = (p: string): string => {
   const path = p.startsWith('/') ? p : `/${p}`;
@@ -57,31 +60,37 @@ const ogImageAbs =
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="generator" content={Astro.generator} />
     <meta name="theme-color" content="#121218" />
-    <title>{title}</title>
+    <title>{pageTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     <link rel="alternate" hreflang="es" href={abs(esPath)} />
     <link rel="alternate" hreflang="en" href={abs(enPath)} />
     <link rel="alternate" hreflang="x-default" href={abs(esPath)} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta property="og:title" content={title} />
+    <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content={ogType} />
     <meta property="og:url" content={canonical} />
     <meta property="og:locale" content={ogLocale} />
     <meta property="og:locale:alternate" content={ogLocaleAlternate} />
     <meta property="og:image" content={ogImageAbs} />
-    <meta property="og:site_name" content="NEXO Addons" />
+    <meta property="og:site_name" content={siteName} />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content={title} />
+    <meta name="twitter:title" content={pageTitle} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImageAbs} />
     {jsonLd && <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
     {noindex && <meta name="robots" content="noindex" />}
   </head>
-  <body class="min-h-screen bg-surface-0 font-sans text-text-primary">
+  <body class="flex min-h-screen flex-col bg-surface-0 font-sans text-text-primary">
+    <a
+      href="#content"
+      class="absolute top-2 left-4 z-20 inline-flex min-h-12 items-center rounded-lg bg-text-primary px-5 font-semibold text-surface-0 outline-accent not-focus:sr-only focus-visible:outline-2 focus-visible:outline-offset-2"
+    >
+      {t(locale, 'nav.skip')}
+    </a>
     <Nav />
-    <main>
+    <main id="content" tabindex="-1" class="grow outline-none">
       <slot />
     </main>
     <Footer />

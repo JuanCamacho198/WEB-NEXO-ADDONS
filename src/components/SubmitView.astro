@@ -1,6 +1,8 @@
 ---
+import DocsText from '@/components/DocsText.astro';
 import SubmitStep from '@/components/SubmitStep.astro';
 import SubmitTemplate from '@/components/SubmitTemplate.astro';
+import { pageIntro, pageTitle, quietLink, sectionTitle, solidButton } from '@/components/styles';
 import { t, type UiLocale } from '@/i18n';
 
 export interface Props {
@@ -39,18 +41,12 @@ const next = [
 ];
 
 const body = 'mt-3 max-w-prose leading-relaxed text-pretty text-text-secondary';
-const quietLink =
-  'inline-flex min-h-11 items-center rounded-sm text-text-secondary underline decoration-text-muted underline-offset-4 outline-accent transition-colors hover:text-text-primary hover:decoration-accent focus-visible:outline-2 focus-visible:outline-offset-2 active:text-accent';
 const row = 'border-t border-border-subtle py-4 first:border-t-0 first:pt-0';
 ---
 
 <div class="mx-auto max-w-6xl px-4 pt-10 pb-20 md:pt-14 lg:pb-28">
-  <h1 class="font-serif text-4xl leading-none font-bold tracking-tight text-balance text-text-primary sm:text-5xl lg:text-6xl">
-    {t(locale, 'submit.title')}
-  </h1>
-  <p class="mt-4 max-w-prose text-base leading-relaxed text-pretty text-text-secondary lg:text-lg">
-    {t(locale, 'submit.subtitle')}
-  </p>
+  <h1 class={pageTitle}>{t(locale, 'submit.title')}</h1>
+  <p class={pageIntro}>{t(locale, 'submit.subtitle')}</p>
   <a href="#submit-send" class={`mt-2 ${quietLink}`}>
     {t(locale, 'submit.skipToForm')}
   </a>
@@ -72,7 +68,9 @@ const row = 'border-t border-border-subtle py-4 first:border-t-0 first:pt-0';
           {fields.map((field) => (
             <div>
               <dt class="font-mono text-sm text-text-primary">{field.name}</dt>
-              <dd class="mt-1 max-w-prose leading-relaxed text-text-secondary">{field.desc}</dd>
+              <dd class="mt-1 max-w-prose leading-relaxed text-text-secondary">
+                <DocsText text={field.desc} />
+              </dd>
             </div>
           ))}
         </dl>
@@ -88,7 +86,9 @@ const row = 'border-t border-border-subtle py-4 first:border-t-0 first:pt-0';
         {checks.map((check) => (
           <div class={`grid gap-x-6 gap-y-1 sm:grid-cols-[10rem_minmax(0,1fr)] ${row}`}>
             <dt class="leading-relaxed font-semibold text-text-primary">{check.title}</dt>
-            <dd class="leading-relaxed text-text-secondary">{check.sub}</dd>
+            <dd class="leading-relaxed text-text-secondary">
+              <DocsText text={check.sub} />
+            </dd>
           </div>
         ))}
       </dl>
@@ -104,10 +104,7 @@ const row = 'border-t border-border-subtle py-4 first:border-t-0 first:pt-0';
             <li class={`leading-relaxed text-text-secondary ${row}`}>{need}</li>
           ))}
         </ul>
-        <a
-          href={FORM_URL}
-          class="mt-4 inline-flex min-h-12 w-full items-center justify-center rounded-lg bg-accent px-7 text-base font-semibold text-accent-ink outline-accent transition hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-offset-4 active:translate-y-px active:bg-accent sm:w-auto"
-        >
+        <a href={FORM_URL} class={`mt-4 max-sm:w-full ${solidButton}`}>
           {t(locale, 'submit.formCta')}
         </a>
       </Fragment>
@@ -118,10 +115,7 @@ const row = 'border-t border-border-subtle py-4 first:border-t-0 first:pt-0';
     aria-labelledby="submit-next"
     class="grid gap-x-16 gap-y-6 border-t border-border-subtle pt-10 lg:grid-cols-2 lg:pt-14"
   >
-    <h2
-      id="submit-next"
-      class="font-serif text-2xl leading-tight font-bold tracking-tight text-balance text-text-primary lg:text-3xl"
-    >
+    <h2 id="submit-next" class={sectionTitle}>
       {t(locale, 'submit.nextTitle')}
     </h2>
     <ol>

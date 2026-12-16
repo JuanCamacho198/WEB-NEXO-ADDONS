@@ -1,0 +1,57 @@
+---
+import CatalogEntry from '@/components/CatalogEntry.astro';
+import { pageIntro, pageTitle, quietLink, sectionTitle, solidButton } from '@/components/styles';
+import { ADDONS, catalogHref } from '@/data/addons';
+import { t, type UiLocale } from '@/i18n';
+
+export interface Props {
+  locale: UiLocale;
+}
+
+const { locale } = Astro.props;
+
+const WORKING_ADDONS = 3;
+
+const homeHref = locale === 'es' ? '/' : '/en/';
+const working = ADDONS.filter((a) => a.availability !== 'planned').slice(0, WORKING_ADDONS);
+---
+
+<div class="mx-auto max-w-6xl px-4 pt-10 pb-20 md:pt-14 lg:pb-28">
+  <div class="grid grid-cols-[3rem_minmax(0,1fr)] gap-x-5 md:grid-cols-[5rem_minmax(0,1fr)] md:gap-x-10 lg:grid-cols-[6rem_minmax(0,1fr)] lg:gap-x-12">
+    {/* The outline of a book that is not on the shelf. */}
+    <span
+      class="flex justify-center rounded-sm border border-dashed border-text-muted pt-4 font-serif text-xl leading-none font-bold text-text-muted md:pt-8 md:text-4xl"
+      aria-hidden="true"
+    >
+      404
+    </span>
+    <div class="py-2 md:py-4">
+      <h1 class={pageTitle}>{t(locale, 'notFound.title')}</h1>
+      <p class={pageIntro}>{t(locale, 'notFound.subtitle')}</p>
+      <div class="mt-6 flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-6 lg:mt-8">
+        <a href={catalogHref(locale)} class={solidButton}>
+          {t(locale, 'home.catalogCta')}
+        </a>
+        <a href={homeHref} class={`justify-center ${quietLink}`}>
+          {t(locale, 'notFound.homeLink')}
+        </a>
+      </div>
+    </div>
+  </div>
+
+  {working.length > 0 && (
+    <section
+      aria-labelledby="not-found-addons"
+      class="mt-16 grid gap-x-8 gap-y-5 md:grid-cols-2 lg:mt-24 lg:gap-x-16"
+    >
+      <h2 id="not-found-addons" class={sectionTitle}>
+        {t(locale, 'notFound.addonsTitle')}
+      </h2>
+      <ul>
+        {working.map((addon) => (
+          <CatalogEntry addon={addon} locale={locale} />
+        ))}
+      </ul>
+    </section>
+  )}
+</div>

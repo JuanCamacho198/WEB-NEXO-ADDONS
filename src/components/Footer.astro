@@ -1,99 +1,75 @@
 ---
 import Brand from '@/components/Brand.astro';
+import { catalogHref } from '@/data/addons';
 import { getLocaleFromUrl, t } from '@/i18n';
 
 const locale = getLocaleFromUrl(Astro.url);
 
-const catalogHref = locale === 'es' ? '/catalogo' : '/en/catalog';
-const submitHref = locale === 'es' ? '/enviar' : '/en/submit';
-const docsHref = locale === 'es' ? '/docs' : '/en/docs';
-
+const APP_URL = 'https://trynexo.app';
 const GITHUB_URL = 'https://github.com/JuanCamacho198/NEXO';
-const reportHref = `${GITHUB_URL}/issues/new?title=${encodeURIComponent('[addon] Reporte')}&body=${encodeURIComponent('Addon afectado:\nURL de la página:\n\nDescribe el problema:')}`;
+const reportHref = `${GITHUB_URL}/issues/new?title=${encodeURIComponent(t(locale, 'footer.reportTitle'))}&body=${encodeURIComponent(t(locale, 'footer.reportBody'))}`;
+
+const name = `${t(locale, 'brand.name')} ${t(locale, 'brand.addons')}`;
+const year = new Date().getFullYear();
+
+const groups = [
+  {
+    id: 'footer-directory',
+    title: t(locale, 'footer.directory'),
+    links: [
+      { href: catalogHref(locale), label: t(locale, 'nav.catalog') },
+      { href: locale === 'es' ? '/enviar' : '/en/submit', label: t(locale, 'nav.submit') },
+      { href: locale === 'es' ? '/docs' : '/en/docs', label: t(locale, 'nav.docs') },
+      { href: reportHref, label: t(locale, 'footer.report') },
+    ],
+  },
+  {
+    id: 'footer-app',
+    title: t(locale, 'footer.app'),
+    links: [
+      { href: APP_URL, label: t(locale, 'footer.appWebsite') },
+      { href: `${GITHUB_URL}/releases`, label: t(locale, 'home.downloadCta') },
+      { href: GITHUB_URL, label: t(locale, 'footer.appCode') },
+    ],
+  },
+];
 ---
 
 <footer class="border-t border-border-subtle bg-surface-1" aria-label={t(locale, 'footer.aria')}>
-  <div class="mx-auto max-w-6xl px-4 py-10">
-    <div class="grid gap-8 md:grid-cols-[1.5fr_1fr_1fr_1fr]">
-      <div>
-        <p class="text-lg">
-          <Brand locale={locale} />
-        </p>
-        <p class="mt-2 max-w-xs text-sm text-text-secondary">{t(locale, 'home.footerTagline')}</p>
-      </div>
-      <nav aria-label={t(locale, 'home.footerProduct')}>
-        <h2 class="text-xs font-semibold tracking-widest text-text-muted uppercase">
-          {t(locale, 'home.footerProduct')}
-        </h2>
-        <ul class="mt-3 space-y-2 text-sm">
-          <li>
-            <a href={catalogHref} class="text-text-secondary transition hover:text-accent">
-              {t(locale, 'home.footerCatalog')}
-            </a>
-          </li>
-          <li>
-            <a href={submitHref} class="text-text-secondary transition hover:text-accent">
-              {t(locale, 'home.footerSubmit')}
-            </a>
-          </li>
-          <li>
-            <a href={docsHref} class="text-text-secondary transition hover:text-accent">
-              {t(locale, 'home.footerDocs')}
-            </a>
-          </li>
-        </ul>
-      </nav>
-      <nav aria-label={t(locale, 'home.footerResources')}>
-        <h2 class="text-xs font-semibold tracking-widest text-text-muted uppercase">
-          {t(locale, 'home.footerResources')}
-        </h2>
-        <ul class="mt-3 space-y-2 text-sm">
-          <li>
-            <a href={docsHref} class="text-text-secondary transition hover:text-accent">
-              {t(locale, 'home.footerSpec')}
-            </a>
-          </li>
-          <li>
-            <a href={GITHUB_URL} class="text-text-secondary transition hover:text-accent">
-              {t(locale, 'home.footerGithub')}
-            </a>
-          </li>
-          <li>
-            <a href={reportHref} class="text-text-secondary transition hover:text-accent">
-              {t(locale, 'home.footerReport')}
-            </a>
-          </li>
-        </ul>
-      </nav>
-      <nav aria-label={t(locale, 'brand.name')}>
-        <h2 class="text-xs font-semibold tracking-widest text-text-muted uppercase">
-          {t(locale, 'brand.name')}
-        </h2>
-        <ul class="mt-3 space-y-2 text-sm">
-          <li>
-            <a
-              href={`${GITHUB_URL}/releases`}
-              class="text-text-secondary transition hover:text-accent"
-            >
-              {t(locale, 'home.footerDownload')}
-            </a>
-          </li>
-          <li>
-            <a href={GITHUB_URL} class="text-text-secondary transition hover:text-accent">
-              {t(locale, 'home.footerWebsite')}
-            </a>
-          </li>
-          <li>
-            <a href={GITHUB_URL} class="text-text-secondary transition hover:text-accent">
-              {t(locale, 'home.footerCommunity')}
-            </a>
-          </li>
-        </ul>
-      </nav>
+  <div class="mx-auto grid max-w-6xl gap-x-8 gap-y-10 px-4 py-10 md:grid-cols-2 lg:gap-x-16 lg:py-14">
+    <div class="flex flex-col">
+      <p class="text-[1.375rem]">
+        <Brand locale={locale} />
+      </p>
+      <p class="mt-4 max-w-sm leading-relaxed text-balance text-text-secondary">
+        {t(locale, 'footer.tagline')}
+      </p>
+      <p class="mt-6 text-sm leading-relaxed text-text-muted md:mt-auto md:pt-6">
+        {`© ${year} ${name}`}
+        <br />
+        {t(locale, 'footer.privacy')}
+      </p>
     </div>
-    <div class="mt-8 flex flex-col gap-2 border-t border-border-subtle pt-6 text-sm text-text-muted sm:flex-row sm:items-center sm:justify-between">
-      <p>{t(locale, 'home.footerCopy')}</p>
-      <p>{t(locale, 'home.footerPrivacy')}</p>
+    <div class="grid grid-cols-2 gap-x-4 max-md:order-first md:gap-x-8">
+      {groups.map((group) => (
+        <nav aria-labelledby={group.id}>
+          <h2 id={group.id} class="text-sm font-semibold text-text-primary">
+            {group.title}
+          </h2>
+          <ul class="mt-2">
+            {group.links.map(({ href, label }) => (
+              <li>
+                <a
+                  href={href}
+                  class="inline-flex min-h-11 items-center rounded-sm text-sm text-text-secondary decoration-accent underline-offset-4 outline-accent transition-colors hover:text-text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 active:text-accent sm:text-base md:min-h-9"
+                >
+                  {label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      ))}
     </div>
   </div>
 </footer>

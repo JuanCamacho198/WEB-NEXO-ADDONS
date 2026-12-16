@@ -8,9 +8,22 @@ export const messagesEn = {
   'nav.docs': 'Documentation',
   'nav.viewInThisLanguage': 'View in English',
   'nav.menu': 'Menu',
+  'nav.skip': 'Skip to content',
   'footer.aria': 'Site footer',
+  'footer.tagline': 'Directory of book catalogs for NEXO, the reading app.',
+  'footer.privacy': 'This site uses no cookies or trackers.',
+  'footer.directory': 'The directory',
+  'footer.app': 'The app',
+  'footer.appWebsite': 'NEXO website',
+  'footer.appCode': 'Code on GitHub',
+  'footer.report': 'Report a problem',
+  'footer.reportTitle': '[addon] Problem',
+  'footer.reportBody': 'Affected addon:\nPage URL:\n\nDescribe the problem:',
+  'copy.button': 'Copy',
+  'copy.copied': 'Copied',
+  'copy.failed':
+    'Could not copy. The text is already selected: copy it with the keyboard or the menu.',
   'catalog.title': 'Addon catalog',
-  'catalog.pageTitle': 'Addon catalog — NEXO',
   'catalog.subtitle':
     'Book sources for NEXO: the ones that work today and, separately, the ones still in the works.',
   'catalog.searchPlaceholder': 'Search addons…',
@@ -19,14 +32,6 @@ export const messagesEn = {
   'catalog.sortRelevance': 'Catalog order',
   'catalog.sortName': 'Name A–Z',
   'catalog.sortUpdated': 'Recently updated',
-  'catalog.kindAll': 'All',
-  'catalog.kindBuiltin': 'Built-in',
-  'catalog.kindCurated': 'Curated',
-  'catalog.kindCommunity': 'Community',
-  'catalog.langAll': 'All languages',
-  'catalog.langEs': 'ES',
-  'catalog.langEn': 'EN',
-  'catalog.langMulti': 'Multilingual',
   'catalog.count': '{{n}} addons',
   'catalog.countOne': '1 addon',
   'catalog.countFiltered': '{{n}} of {{total}}',
@@ -38,7 +43,7 @@ export const messagesEn = {
     'What you are looking for is in the works: it is listed below, but you cannot use it in NEXO yet.',
   'catalog.clearAll': 'Clear all',
   'catalog.submitAddon': 'Publish an addon',
-  'catalog.groupBuiltin': 'Ships with NEXO',
+  'catalog.groupBuiltin': 'Included in NEXO',
   'catalog.groupCommunity': 'From the community',
   'catalog.communityEmptySub':
     'There are none yet. When someone publishes an addon, it will show up here and can be installed by URL from the app.',
@@ -50,7 +55,6 @@ export const messagesEn = {
   'catalog.cat.wikis': 'Wikis & sources',
   'catalog.cat.prensa': 'Press',
   'catalog.cat.independientes': 'Independent',
-  'catalog.tagIncluded': 'Included',
   'catalog.tagCommunity': 'Community',
   'catalog.tagPlanned': 'Not available yet',
   'catalog.author': 'By {{author}}',
@@ -77,7 +81,7 @@ export const messagesEn = {
   'detail.plannedSub':
     'It is registered in the directory, but for now it cannot be installed or used in the app.',
   'detail.copyUrl': 'Copy URL',
-  'detail.copied': 'Copied',
+  'detail.copied': 'URL copied',
   'detail.manifestTitle': 'Manifest',
   'detail.viewSchema': 'Read the manifest spec',
   'detail.builtinTitle': 'Already on in NEXO',
@@ -85,12 +89,11 @@ export const messagesEn = {
     'There is nothing to install or turn on: open Discover in the app and pick a book.',
   'detail.communityTitle': 'Install it in NEXO',
   'detail.communitySub':
-    'This is a community addon: it does not ship with the app, but you can add it from here.',
+    'This is a community addon: it is not included in the app, but you can add it from here.',
   'detail.plannedTitle': 'You cannot use it yet',
   'detail.installCta': 'Install in NEXO',
   'detail.installByUrl':
     'If the app does not open, copy this URL and paste it in the Addons section of NEXO:',
-  'detail.copyFailed': 'Could not copy. The URL is selected, so you can copy it by hand.',
   'detail.factsTitle': 'Addon details',
   'detail.includes': 'What it includes',
   'detail.license': 'License',
@@ -103,6 +106,9 @@ export const messagesEn = {
     'The JSON file that describes this addon to the app. Use it as an example if you want to build your own.',
   'detail.manifestToggle': 'JSON for version {{version}}',
   'detail.report': 'Report a problem with this addon',
+  'detail.reportTitle': '[addon:{{id}}] Problem with {{name}} {{version}}',
+  'detail.reportBody':
+    'Addon: {{name}} ({{id}}) {{version}}\nPage: {{url}}\n\nDescribe the problem:',
   'home.title': 'Extend your library',
   'home.subtitle':
     'Each addon brings a book catalog into NEXO, the reading app for desktop and Android. Project Gutenberg and Standard Ebooks already work, and more sources are in the works.',
@@ -128,21 +134,6 @@ export const messagesEn = {
   'home.publishSub':
     'An addon is a JSON file that describes your book catalog. Host it at an HTTPS URL and propose it on GitHub; a maintainer reviews it before it joins the directory.',
   'home.publishExample': 'The {{name}} manifest',
-  'home.footerTagline':
-    'Community directory of catalogs for NEXO. No trackers, no cookies, no accounts.',
-  'home.footerProduct': 'PRODUCT',
-  'home.footerResources': 'RESOURCES',
-  'home.footerCatalog': 'Catalog',
-  'home.footerSubmit': 'Submit an addon',
-  'home.footerDocs': 'Documentation',
-  'home.footerSpec': 'Manifest spec',
-  'home.footerGithub': 'GitHub',
-  'home.footerReport': 'Report an addon',
-  'home.footerDownload': 'Download the app',
-  'home.footerWebsite': 'Website',
-  'home.footerCommunity': 'Community',
-  'home.footerCopy': '© 2025 NEXO Addons · Made by the community, for the community',
-  'home.footerPrivacy': 'No cookies · No tracking',
   'submit.title': 'Publish an addon',
   'submit.subtitle':
     'An addon is a JSON file that connects your book catalog to NEXO. You need an HTTPS site to host it on and a GitHub account to submit it.',
@@ -152,7 +143,7 @@ export const messagesEn = {
     'This is the file that describes your addon. Copy the template and replace the sample values with yours.',
   'submit.fieldsIntro': 'The validator does not require these two fields, but you need them:',
   'submit.fieldSearchUrl':
-    'The address where NEXO searches your catalog. On each search, {query} is replaced with the text and {page} with the page number. Without this field, the app finds no books.',
+    'The address where NEXO searches your catalog. On each search, `{query}` is replaced with the text and `{page}` with the page number. Without this field, the app finds no books.',
   'submit.fieldLicense':
     'The license of the books. It is shown on the addon’s page and cannot be blank.',
   'submit.docsCta': 'Read the manifest spec',
@@ -160,21 +151,17 @@ export const messagesEn = {
   'submit.templateName': 'My addon',
   'submit.templateLicense': 'Write the license here',
   'submit.download': 'Download',
-  'submit.copyButton': 'Copy',
-  'submit.copied': 'Copied',
   'submit.copiedStatus': 'Template copied',
-  'submit.copyFailed':
-    'Could not copy. The template is now selected: copy it with the keyboard or the menu.',
   'submit.hostTitle': 'Host it at a public URL',
   'submit.hostSub':
     'Upload the file to your server or a static host. Choose a stable address: NEXO will use it to install the addon. Before you submit it, check these four points.',
   'submit.checkHttpsTitle': 'HTTPS',
-  'submit.checkHttpsSub': 'The address starts with https://.',
+  'submit.checkHttpsSub': 'The address starts with `https://`.',
   'submit.checkPublicTitle': 'Public access',
   'submit.checkPublicSub': 'It opens without signing in.',
   'submit.checkJsonTitle': 'Served as JSON',
   'submit.checkJsonSub':
-    'The content type is application/json or ends in +json. GitHub raw links do not work: they arrive as text/plain.',
+    'The `Content-Type` is `application/json` or ends in `+json`. GitHub raw links do not work: they arrive as `text/plain`.',
   'submit.checkSizeTitle': 'Up to 64 KB',
   'submit.checkSizeSub': 'The file is no larger than that.',
   'submit.sendTitle': 'Send it for review',
@@ -207,10 +194,6 @@ export const messagesEn = {
   'docs.navValidate': 'Validate',
   'docs.navErrors': 'Errors',
   'docs.navPublish': 'Publish',
-  'docs.copy': 'Copy',
-  'docs.copied': 'Copied',
-  'docs.copyFailed':
-    'Copying failed. The text is already selected: copy it with the keyboard or the menu.',
   'docs.required': 'Required',
   'docs.requiredWhy': 'Without them, the validator rejects the manifest.',
   'docs.needed': 'Needed in practice',
@@ -320,9 +303,10 @@ export const messagesEn = {
   'docs.manualVersionSub':
     'The validator does not check whether the `id` is already in the catalog or whether you raised `version` since the last release.',
   'notFound.title': 'Page not found',
-  'notFound.subtitle': 'The route you are looking for does not exist or moved.',
+  'notFound.subtitle':
+    'The address has a mistake or the page no longer exists. If you were looking for an addon, it may no longer be in the catalog.',
   'notFound.homeLink': 'Back to home',
-  'notFound.catalogLink': 'Go to the catalog',
+  'notFound.addonsTitle': 'Addons that work today',
 } as const;
 
 export type UiKey = keyof typeof messagesEn;

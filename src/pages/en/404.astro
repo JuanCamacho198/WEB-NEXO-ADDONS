@@ -1,0 +1,18 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import NotFoundView from '@/components/NotFoundView.astro';
+import { t } from '@/i18n';
+
+const locale = 'en' as const;
+---
+
+<BaseLayout
+  title={t(locale, 'notFound.title')}
+  description={t(locale, 'notFound.subtitle')}
+  canonicalPath="/en/404"
+  alternateEs="/404"
+  alternateEn="/en/404"
+  noindex
+>
+  <NotFoundView locale={locale} />
+</BaseLayout>

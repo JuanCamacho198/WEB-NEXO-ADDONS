@@ -1,0 +1,88 @@
+---
+/**
+ * Copies the text of every `[data-copy-source]` inside the closest
+ * `[data-copy-root]`. Goes in a wrapping flex row: the message for a failed copy
+ * takes a line of its own under the button.
+ */
+import { t, type UiLocale } from '@/i18n';
+
+export interface Props {
+  locale: UiLocale;
+  /** What screen readers hear when it works. */
+  copiedStatus: string;
+  label?: string;
+  /** Names what is copied, for screen readers, when a page has several buttons. */
+  subject?: string;
+}
+
+const { locale, copiedStatus, label = t(locale, 'copy.button'), subject } = Astro.props;
+---
+
+<button
+  type="button"
+  data-copy
+  class="group grid min-h-11 cursor-pointer place-items-center rounded-lg border border-text-muted/70 bg-surface-1 px-5 font-semibold text-text-primary outline-accent transition-colors hover:border-text-secondary focus-visible:outline-2 focus-visible:outline-offset-2 active:text-accent noscript:hidden"
+>
+  <span class="col-start-1 row-start-1 group-data-copied:invisible">
+    {label}
+    {subject && <span class="sr-only">{`: ${subject}`}</span>}
+  </span>
+  <span class="invisible col-start-1 row-start-1 text-accent-soft group-data-copied:visible">
+    {t(locale, 'copy.copied')}
+  </span>
+</button>
+<p
+  data-copy-status
+  role="status"
+  data-done={copiedStatus}
+  data-failed={t(locale, 'copy.failed')}
+  class="w-full text-sm text-text-primary not-data-failed-shown:sr-only"
+></p>
+
+<script>
+  for (const button of document.querySelectorAll<HTMLButtonElement>('[data-copy]')) {
+    const root = button.closest('[data-copy-root]')!;
+    const status = root.querySelector<HTMLElement>('[data-copy-status]')!;
+    const sources = [...root.querySelectorAll('[data-copy-source]')];
+    const text = sources.map((el) => el.textContent).join('');
+
+    async function copy() {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch {
+        // Without clipboard access, select the text: the older command may still
+        // copy it, and if not, the reader can.
+        const range = document.createRange();
+        range.setStartBefore(sources[0]);
+        range.setEndAfter(sources[sources.length - 1]);
+        getSelection()?.removeAllRanges();
+        getSelection()?.addRange(range);
+
+        const copyExactText = (event: ClipboardEvent) => {
+          event.clipboardData?.setData('text/plain', text);
+          event.preventDefault();
+        };
+        document.addEventListener('copy', copyExactText);
+        const copied = document.execCommand('copy');
+        document.removeEventListener('copy', copyExactText);
+        return copied;
+      }
+    }
+
+    let reset: ReturnType<typeof setTimeout> | undefined;
+    button.addEventListener('click', async () => {
+      clearTimeout(reset);
+      status.textContent = '';
+      const copied = await copy();
+      status.toggleAttribute('data-failed-shown', !copied);
+      button.toggleAttribute('data-copied', copied);
+      status.textContent = (copied ? status.dataset.done : status.dataset.failed) ?? '';
+      if (!copied) return;
+      reset = setTimeout(() => {
+        button.removeAttribute('data-copied');
+        status.textContent = '';
+      }, 3000);
+    });
+  }
+</script>

@@ -5,6 +5,7 @@ import DocsFields from '@/components/DocsFields.astro';
 import DocsManifest from '@/components/DocsManifest.astro';
 import DocsResponses from '@/components/DocsResponses.astro';
 import DocsText from '@/components/DocsText.astro';
+import { pageIntro, pageTitle, sectionTitle, solidButton } from '@/components/styles';
 import { t, type UiLocale } from '@/i18n';
 
 export interface Props {
@@ -44,24 +45,17 @@ const unchecked = [
 ];
 
 const section = 'scroll-mt-20 lg:scroll-mt-10';
-const heading =
-  'font-serif text-2xl leading-tight font-bold tracking-tight text-text-primary lg:text-3xl';
-const prose = 'mt-4 max-w-prose leading-relaxed text-pretty text-text-secondary';
+const prose = 'mt-3 max-w-prose leading-relaxed text-pretty text-text-secondary';
 // The same bookmark that marks the current page in the main nav.
 const ribbon =
   'before:absolute before:hidden before:bg-accent before:forced-color-adjust-none aria-[current]:text-text-primary aria-[current]:before:block before:top-0 before:left-1/2 before:h-3 before:w-2 before:-translate-x-1/2 before:[clip-path:polygon(0_0,100%_0,100%_100%,50%_70%,0_100%)] lg:before:top-1/2 lg:before:left-0 lg:before:h-2.5 lg:before:w-3 lg:before:translate-x-0 lg:before:-translate-y-1/2 lg:before:[clip-path:polygon(0_0,100%_0,70%_50%,100%_100%,0_100%)]';
 ---
 
-{/* Ligatures off: they would merge characters such as `--` and `://` in code. */}
-<div class="mx-auto max-w-6xl px-4 pt-10 pb-20 [font-variant-ligatures:none] md:pt-14 lg:pb-28">
-  <h1 class="font-serif text-4xl leading-none font-bold tracking-tight text-balance text-text-primary sm:text-5xl lg:text-6xl">
-    {t(locale, 'docs.title')}
-  </h1>
-  <p class="mt-4 max-w-prose text-base leading-relaxed text-pretty text-text-secondary lg:text-lg">
-    {t(locale, 'docs.subtitle')}
-  </p>
+<div class="mx-auto max-w-6xl px-4 pt-10 pb-20 md:pt-14 lg:pb-28">
+  <h1 class={pageTitle}>{t(locale, 'docs.title')}</h1>
+  <p class={pageIntro}>{t(locale, 'docs.subtitle')}</p>
 
-  <div class="mt-6 lg:mt-12 lg:grid lg:grid-cols-[9rem_minmax(0,1fr)] lg:gap-x-16">
+  <div class="mt-6 lg:mt-10 lg:grid lg:grid-cols-[9rem_minmax(0,1fr)] lg:gap-x-16">
     <nav
       aria-label={t(locale, 'docs.navAria')}
       class="sticky top-0 z-10 -mx-4 overflow-x-auto border-b border-border-subtle bg-surface-0 px-4 lg:top-10 lg:mx-0 lg:self-start lg:overflow-visible lg:border-b-0 lg:border-l lg:px-0"
@@ -84,7 +78,7 @@ const ribbon =
     {/* The scroll margin keeps focused links clear of the sticky bar. */}
     <div class="mt-10 grid min-w-0 gap-y-16 lg:mt-0 lg:gap-y-24 [&_:is(a,button)]:scroll-mt-16">
       <section id="example" aria-labelledby="example-title" class={section}>
-        <h2 id="example-title" class={heading}>
+        <h2 id="example-title" class={sectionTitle}>
           {t(locale, 'docs.exampleTitle')}
         </h2>
         <p class={prose}>
@@ -96,7 +90,7 @@ const ribbon =
       </section>
 
       <section id="fields" aria-labelledby="fields-title" class={section}>
-        <h2 id="fields-title" class={heading}>
+        <h2 id="fields-title" class={sectionTitle}>
           {t(locale, 'docs.fieldsTitle')}
         </h2>
         <p class={`${prose} mb-8`}>
@@ -106,7 +100,7 @@ const ribbon =
       </section>
 
       <section id="responses" aria-labelledby="responses-title" class={section}>
-        <h2 id="responses-title" class={heading}>
+        <h2 id="responses-title" class={sectionTitle}>
           {t(locale, 'docs.responsesTitle')}
         </h2>
         <p class={`${prose} mb-8`}>{t(locale, 'docs.responsesIntro')}</p>
@@ -114,7 +108,7 @@ const ribbon =
       </section>
 
       <section id="validate" aria-labelledby="validate-title" class={section}>
-        <h2 id="validate-title" class={heading}>
+        <h2 id="validate-title" class={sectionTitle}>
           {t(locale, 'docs.validateTitle')}
         </h2>
         <p class={prose}>
@@ -135,7 +129,7 @@ const ribbon =
       </section>
 
       <section id="errors" aria-labelledby="errors-title" class={section}>
-        <h2 id="errors-title" class={heading}>
+        <h2 id="errors-title" class={sectionTitle}>
           {t(locale, 'docs.errorsTitle')}
         </h2>
         <p class={`${prose} mb-8`}>{t(locale, 'docs.errorsIntro')}</p>
@@ -143,7 +137,7 @@ const ribbon =
       </section>
 
       <section id="publish" aria-labelledby="publish-title" class={section}>
-        <h2 id="publish-title" class={heading}>
+        <h2 id="publish-title" class={sectionTitle}>
           {t(locale, 'docs.publishTitle')}
         </h2>
         <p class={prose}>{t(locale, 'docs.publishIntro')}</p>
@@ -157,10 +151,7 @@ const ribbon =
             </li>
           ))}
         </ul>
-        <a
-          href={submitHref}
-          class="mt-8 inline-flex min-h-12 w-full items-center justify-center rounded-lg bg-accent px-7 text-base font-semibold text-accent-ink outline-accent transition hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-offset-4 active:translate-y-px active:bg-accent sm:w-auto"
-        >
+        <a href={submitHref} class={`mt-8 max-sm:w-full ${solidButton}`}>
           {t(locale, 'home.submitCta')}
         </a>
       </section>

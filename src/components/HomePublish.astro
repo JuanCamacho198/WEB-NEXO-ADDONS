@@ -1,4 +1,6 @@
 ---
+import JsonCode from '@/components/JsonCode.astro';
+import { underlinedLink } from '@/components/styles';
 import { ADDONS } from '@/data/addons';
 import { t, type UiLocale } from '@/i18n';
 
@@ -42,10 +44,7 @@ const example = ADDONS.filter((a) => a.availability !== 'planned')
         >
           {t(locale, 'home.submitCta')}
         </a>
-        <a
-          href={docsHref}
-          class="inline-flex min-h-12 items-center justify-center rounded-lg text-base text-text-primary/85 underline decoration-text-muted underline-offset-4 outline-accent transition hover:text-text-primary hover:decoration-accent focus-visible:outline-2 active:text-accent"
-        >
+        <a href={docsHref} class={`justify-center text-text-primary/85 ${underlinedLink}`}>
           {t(locale, 'submit.docsCta')}
         </a>
       </div>
@@ -55,7 +54,7 @@ const example = ADDONS.filter((a) => a.availability !== 'planned')
         <figcaption class="mb-3 text-sm text-text-primary/85">
           {t(locale, 'home.publishExample', { name: example.name })}
         </figcaption>
-        <pre class="rounded-lg bg-surface-0 p-5 font-mono text-[0.8125rem] leading-relaxed break-words whitespace-pre-wrap text-text-secondary">{example.json}</pre>
+        <JsonCode json={example.json} class="rounded-lg bg-surface-0 p-4 sm:p-5" />
       </figure>
     )}
   </div>

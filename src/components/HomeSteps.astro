@@ -1,4 +1,5 @@
 ---
+import { quietLink, solidButton } from '@/components/styles';
 import { ADDONS, catalogHref } from '@/data/addons';
 import { t, type UiLocale } from '@/i18n';
 
@@ -61,12 +62,7 @@ const steps = [
           {step.action && (
             <a
               href={step.action.href}
-              class:list={[
-                'mt-5 inline-flex min-h-12 items-center rounded-lg text-base outline-accent transition focus-visible:outline-2 focus-visible:outline-offset-4 lg:mt-auto',
-                step.action.primary
-                  ? 'justify-center bg-accent px-7 font-semibold text-accent-ink hover:bg-accent-soft active:translate-y-px active:bg-accent'
-                  : 'text-text-secondary underline decoration-text-muted underline-offset-4 hover:text-text-primary hover:decoration-accent active:text-accent',
-              ]}
+              class={`mt-5 lg:mt-auto ${step.action.primary ? solidButton : `lg:mb-0.5 ${quietLink}`}`}
             >
               {step.action.label}
             </a>

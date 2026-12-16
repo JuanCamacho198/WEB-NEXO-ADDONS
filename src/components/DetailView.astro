@@ -2,8 +2,10 @@
 import AddonIcon from '@/components/AddonIcon.astro';
 import CatalogEntry from '@/components/CatalogEntry.astro';
 import DetailInstall from '@/components/DetailInstall.astro';
+import JsonCode from '@/components/JsonCode.astro';
 import { spines } from '@/components/spines';
-import { ADDONS, catalogHref, type AddonSeed } from '@/data/addons';
+import { pageTitle, quietLink, sectionTitle, solidButton } from '@/components/styles';
+import { ADDONS, addonDetailHref, catalogHref, type AddonSeed } from '@/data/addons';
 import { t, type UiLocale } from '@/i18n';
 import type { UiKey } from '@/i18n/ui.en';
 
@@ -19,7 +21,13 @@ const RELEASES_URL = `${GITHUB_URL}/releases`;
 const OTHER_ADDONS = 3;
 
 const docsHref = locale === 'es' ? '/docs' : '/en/docs';
-const reportHref = `${GITHUB_URL}/issues/new?title=${encodeURIComponent(`[addon:${addon.id}] Problema en ${addon.name} ${addon.version}`)}&body=${encodeURIComponent(`Addon: ${addon.name} (${addon.id}) ${addon.version}\nPágina: ${Astro.site}catalogo/${addon.id}\n\nDescribe el problema:`)}`;
+const reported = {
+  id: addon.id,
+  name: addon.name,
+  version: addon.version,
+  url: new URL(addonDetailHref(locale, addon.id), Astro.site).href,
+};
+const reportHref = `${GITHUB_URL}/issues/new?title=${encodeURIComponent(t(locale, 'detail.reportTitle', reported))}&body=${encodeURIComponent(t(locale, 'detail.reportBody', reported))}`;
 
 const planned = addon.availability === 'planned';
 const builtin = addon.availability === 'builtin';
@@ -91,11 +99,7 @@ const manifestJson = JSON.stringify(
   2,
 );
 
-const heading =
-  'font-serif text-2xl leading-tight font-bold tracking-tight text-text-primary lg:text-3xl';
 const row = 'grid gap-x-8 gap-y-5 md:grid-cols-2 lg:gap-x-16';
-const quietLink =
-  'inline-flex min-h-11 items-center rounded-sm text-text-secondary underline decoration-text-muted underline-offset-4 outline-accent transition-colors hover:text-text-primary hover:decoration-accent focus-visible:outline-2 focus-visible:outline-offset-2 active:text-accent';
 ---
 
 <div class="mx-auto max-w-6xl px-4 pt-4 pb-20 md:pt-6 lg:pb-28">
@@ -133,9 +137,7 @@ const quietLink =
     )}
 
     <header class="py-2 md:py-4">
-      <h1 class="font-serif text-4xl leading-none font-bold tracking-tight text-balance text-text-primary sm:text-5xl lg:text-6xl">
-        {addon.name}
-      </h1>
+      <h1 class={pageTitle}>{addon.name}</h1>
       {addon.author !== addon.name && (
         <p class="mt-3 text-base text-text-muted">
           {t(locale, 'catalog.author', { author: addon.author })}
@@ -153,7 +155,7 @@ const quietLink =
         planned ? 'border-dashed border-text-muted/60' : 'border-border-subtle',
       ]}
     >
-      <h2 id="detail-use" class={heading}>
+      <h2 id="detail-use" class={sectionTitle}>
         {t(
           locale,
           builtin
@@ -171,10 +173,7 @@ const quietLink =
       </p>
       {builtin && (
         <>
-          <a
-            href={RELEASES_URL}
-            class="mt-6 inline-flex min-h-12 items-center justify-center rounded-lg bg-accent px-7 text-base font-semibold text-accent-ink outline-accent transition hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-offset-4 active:translate-y-px active:bg-accent max-sm:w-full"
-          >
+          <a href={RELEASES_URL} class={`mt-6 max-sm:w-full ${solidButton}`}>
             {t(locale, 'home.downloadCta')}
           </a>
           <p class="mt-4 max-w-prose text-sm leading-relaxed text-text-muted">
@@ -214,7 +213,7 @@ const quietLink =
   {others.length > 0 && (
     <section aria-labelledby="detail-others" class={`mt-16 lg:mt-24 ${row}`}>
       <div>
-        <h2 id="detail-others" class={heading}>
+        <h2 id="detail-others" class={sectionTitle}>
           {t(locale, planned ? 'detail.othersPlannedTitle' : 'detail.othersTitle')}
         </h2>
         <a href={catalogHref(locale)} class={`mt-2 ${quietLink}`}>
@@ -234,7 +233,7 @@ const quietLink =
     class={`mt-10 border-t border-border-subtle pt-8 lg:mt-14 ${row}`}
   >
     <div>
-      <h2 id="detail-manifest" class={heading}>
+      <h2 id="detail-manifest" class={sectionTitle}>
         {t(locale, 'detail.manifestTitle')}
       </h2>
       <p class="mt-3 max-w-sm leading-relaxed text-pretty text-text-secondary">
@@ -245,7 +244,7 @@ const quietLink =
       </a>
     </div>
     <details class="group min-w-0">
-      <summary class="flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 rounded-lg border border-text-muted/70 px-5 py-2 text-text-primary outline-accent transition-colors hover:border-text-primary focus-visible:outline-2 focus-visible:outline-offset-2 [&::-webkit-details-marker]:hidden">
+      <summary class="flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 rounded-lg border border-text-muted/70 px-5 py-2 text-text-primary outline-accent transition-colors hover:border-text-secondary focus-visible:outline-2 focus-visible:outline-offset-2 [&::-webkit-details-marker]:hidden">
         {t(locale, 'detail.manifestToggle', { version: addon.version })}
         <svg
           viewBox="0 0 16 16"
@@ -260,7 +259,7 @@ const quietLink =
           <path d="M3 6l5 5 5-5"></path>
         </svg>
       </summary>
-      <pre class="mt-3 rounded-lg bg-surface-1 p-5 font-mono text-[0.8125rem] leading-relaxed break-words whitespace-pre-wrap text-text-secondary">{manifestJson}</pre>
+      <JsonCode json={manifestJson} class="mt-3 rounded-lg bg-surface-1 p-4 sm:p-5" />
     </details>
   </section>
 </div>

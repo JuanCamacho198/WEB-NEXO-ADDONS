@@ -1,6 +1,7 @@
 ---
 import CatalogEntry from '@/components/CatalogEntry.astro';
 import CatalogFilters from '@/components/CatalogFilters.astro';
+import { pageIntro, pageTitle, quietLink, sectionTitle, solidButton } from '@/components/styles';
 import { ADDONS } from '@/data/addons';
 import { t, type UiLocale } from '@/i18n';
 
@@ -18,24 +19,14 @@ const builtin = ADDONS.filter((a) => a.availability === 'builtin');
 const community = ADDONS.filter((a) => a.availability === 'community');
 const planned = ADDONS.filter((a) => a.availability === 'planned');
 
-const heading =
-  'font-serif text-2xl leading-tight font-bold tracking-tight text-text-primary lg:text-3xl';
 const aside = 'grid gap-x-8 gap-y-5 md:grid-cols-2 lg:gap-x-16';
-const quietLink =
-  'inline-flex min-h-11 items-center rounded-sm text-text-secondary underline decoration-text-muted underline-offset-4 outline-accent transition-colors hover:text-text-primary hover:decoration-accent focus-visible:outline-2 focus-visible:outline-offset-2 active:text-accent';
-const solidButton =
-  'inline-flex min-h-12 cursor-pointer items-center justify-center rounded-lg bg-accent px-7 text-base font-semibold text-accent-ink outline-accent transition hover:bg-accent-soft focus-visible:outline-2 focus-visible:outline-offset-4 active:translate-y-px active:bg-accent';
 const control =
   'min-h-12 w-full rounded-lg border border-text-muted/70 bg-surface-1 text-base text-text-primary scheme-dark outline-accent transition-colors hover:border-text-secondary focus-visible:outline-2 focus-visible:outline-offset-2';
 ---
 
 <div class="mx-auto max-w-6xl px-4 pt-10 pb-20 md:pt-14 lg:pb-28" data-catalog-root>
-  <h1 class="font-serif text-4xl leading-none font-bold tracking-tight text-balance text-text-primary sm:text-5xl lg:text-6xl">
-    {t(locale, 'catalog.title')}
-  </h1>
-  <p class="mt-4 max-w-prose text-base leading-relaxed text-pretty text-text-secondary lg:text-lg">
-    {t(locale, 'catalog.subtitle')}
-  </p>
+  <h1 class={pageTitle}>{t(locale, 'catalog.title')}</h1>
+  <p class={pageIntro}>{t(locale, 'catalog.subtitle')}</p>
 
   <div class="mt-8 flex flex-col gap-4 lg:mt-10 noscript:hidden">
     <div class="grid grid-cols-[auto_1fr] gap-3 md:grid-cols-[1fr_auto] md:gap-6">
@@ -139,18 +130,18 @@ const control =
   </div>
 
   <div data-empty hidden class="mt-4 border-t border-border-subtle pt-8">
-    <h2 class={heading}>{t(locale, 'catalog.emptyTitle')}</h2>
+    <h2 class={sectionTitle}>{t(locale, 'catalog.emptyTitle')}</h2>
     <p data-empty-none class="mt-3 max-w-prose leading-relaxed text-text-secondary">
       {t(locale, 'catalog.emptySub')}
     </p>
     <p data-empty-planned hidden class="mt-3 max-w-prose leading-relaxed text-text-secondary">
       {t(locale, 'catalog.emptyPlannedSub')}
     </p>
-    <div class="mt-5 flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-6">
+    <div class="mt-5 flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-6">
       <button type="button" data-clear="empty" class={solidButton}>
         {t(locale, 'catalog.clearAll')}
       </button>
-      <a data-empty-none href={submitHref} class={quietLink}>
+      <a data-empty-none href={submitHref} class={`justify-center ${quietLink}`}>
         {t(locale, 'catalog.submitAddon')}
       </a>
     </div>
@@ -158,7 +149,7 @@ const control =
 
   {builtin.length > 0 && (
     <section data-section="working" aria-labelledby="catalog-builtin" class="mt-6">
-      <h2 id="catalog-builtin" class={heading}>
+      <h2 id="catalog-builtin" class={sectionTitle}>
         {t(locale, 'catalog.groupBuiltin')}
       </h2>
       <ul class="mt-4 grid md:grid-cols-2 md:gap-x-8 lg:gap-x-16">
@@ -171,7 +162,7 @@ const control =
 
   {community.length > 0 ? (
     <section data-section="working" aria-labelledby="catalog-community" class="mt-12">
-      <h2 id="catalog-community" class={heading}>
+      <h2 id="catalog-community" class={sectionTitle}>
         {t(locale, 'catalog.groupCommunity')}
       </h2>
       <ul class="mt-4 grid md:grid-cols-2 md:gap-x-8 lg:gap-x-16">
@@ -186,7 +177,7 @@ const control =
       aria-labelledby="catalog-community"
       class={`border-t border-border-subtle py-8 ${aside}`}
     >
-      <h2 id="catalog-community" class={heading}>
+      <h2 id="catalog-community" class={sectionTitle}>
         {t(locale, 'catalog.groupCommunity')}
       </h2>
       <div>
@@ -203,7 +194,7 @@ const control =
   {planned.length > 0 && (
     <section data-section="planned" aria-labelledby="catalog-planned" class={`mt-14 ${aside}`}>
       <div>
-        <h2 id="catalog-planned" class={heading}>
+        <h2 id="catalog-planned" class={sectionTitle}>
           {t(locale, 'catalog.roadmapTitle')}
         </h2>
         <p class="mt-3 max-w-sm leading-relaxed text-text-secondary">

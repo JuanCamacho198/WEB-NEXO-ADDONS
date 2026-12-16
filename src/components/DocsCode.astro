@@ -1,10 +1,11 @@
 ---
-import { t, type UiLocale } from '@/i18n';
+import CopyButton from '@/components/CopyButton.astro';
+import type { UiLocale } from '@/i18n';
 
 export interface Props {
   locale: UiLocale;
   caption: string;
-  /** Plain text. Leave it out to pass one or more `<pre>` as children. */
+  /** Plain text. Leave it out to pass one or more `[data-copy-source]` as children. */
   code?: string;
   /** Adds a copy button. `copiedStatus` is what screen readers hear when it works. */
   copiedStatus?: string;
@@ -13,36 +14,14 @@ export interface Props {
 const { locale, caption, code, copiedStatus } = Astro.props;
 ---
 
-<figure data-code-block>
+<figure data-copy-root>
   <figcaption class="flex min-h-11 flex-wrap items-center justify-between gap-x-5 gap-y-2">
     <span class="text-sm text-text-secondary">{caption}</span>
-    {copiedStatus && (
-      <button
-        type="button"
-        data-code-copy
-        class="group grid min-h-11 cursor-pointer place-items-center rounded-lg border border-text-muted/70 bg-surface-1 px-5 font-semibold text-text-primary outline-accent transition-colors hover:border-text-secondary focus-visible:outline-2 focus-visible:outline-offset-2 active:text-accent noscript:hidden"
-      >
-        <span class="col-start-1 row-start-1 group-data-copied:invisible">
-          {t(locale, 'docs.copy')}
-          <span class="sr-only">{`: ${caption}`}</span>
-        </span>
-        <span class="invisible col-start-1 row-start-1 text-accent-soft group-data-copied:visible">
-          {t(locale, 'docs.copied')}
-        </span>
-      </button>
-    )}
+    {copiedStatus && <CopyButton locale={locale} copiedStatus={copiedStatus} subject={caption} />}
   </figcaption>
-  {copiedStatus && (
-    <p
-      data-code-status
-      role="status"
-      data-done={copiedStatus}
-      data-failed={t(locale, 'docs.copyFailed')}
-      class="mt-2 text-sm text-text-primary not-data-failed-shown:sr-only"
-    />
-  )}
   {code ? (
     <pre
+      data-copy-source
       class="mt-2 rounded-lg bg-surface-1 p-4 font-mono text-[0.8125rem] leading-relaxed wrap-anywhere whitespace-pre-wrap text-text-secondary sm:p-5"
       set:text={code}
     />
@@ -50,38 +29,3 @@ const { locale, caption, code, copiedStatus } = Astro.props;
     <slot />
   )}
 </figure>
-
-<script>
-  for (const block of document.querySelectorAll('[data-code-block]')) {
-    const button = block.querySelector<HTMLButtonElement>('[data-code-copy]');
-    const status = block.querySelector<HTMLElement>('[data-code-status]');
-    const code = [...block.querySelectorAll('pre')];
-    if (!button || !status) continue;
-
-    let reset: number | undefined;
-    button.addEventListener('click', async () => {
-      window.clearTimeout(reset);
-      status.textContent = '';
-      try {
-        await navigator.clipboard.writeText(code.map((pre) => pre.textContent).join(''));
-      } catch {
-        delete button.dataset.copied;
-        status.toggleAttribute('data-failed-shown', true);
-        status.textContent = status.dataset.failed ?? '';
-        const range = document.createRange();
-        range.setStart(code[0], 0);
-        range.setEndAfter(code[code.length - 1]);
-        window.getSelection()?.removeAllRanges();
-        window.getSelection()?.addRange(range);
-        return;
-      }
-      status.toggleAttribute('data-failed-shown', false);
-      status.textContent = status.dataset.done ?? '';
-      button.dataset.copied = '';
-      reset = window.setTimeout(() => {
-        delete button.dataset.copied;
-        status.textContent = '';
-      }, 3000);
-    });
-  }
-</script>

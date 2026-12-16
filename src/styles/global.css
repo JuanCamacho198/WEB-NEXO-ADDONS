@@ -24,6 +24,8 @@
   --font-serif: 'Source Serif 4', serif;
   --font-sans: 'Inter', sans-serif;
   --font-mono: 'JetBrains Mono', monospace;
+  /* No ligatures: they would merge characters such as `--` and `://` in code. */
+  --font-mono--font-feature-settings: 'calt' 0;
 }
 
 /* Home hero: a source's books slide along the shelf into place. */
