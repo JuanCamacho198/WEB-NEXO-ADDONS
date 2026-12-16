@@ -98,4 +98,9 @@ jobs:
             public/robots.txt
 
       - name: Validate manifests
-        run: bun run --cwd packages/manifest-validator test
+        # v2 stays for v2 clients; the v3 package owns the registry contract
+        # (packages/addon-protocol/test/registry.test.ts parses public/catalog.json),
+        # so both run.
+        run: |
+          bun run --cwd packages/manifest-validator test
+          bun run --cwd packages/addon-protocol test
