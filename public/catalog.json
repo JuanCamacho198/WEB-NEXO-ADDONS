@@ -1,6 +1,6 @@
 {
   "site": "https://nexo-addons.jcamachomolina503.workers.dev",
-  "count": 2,
+  "count": 3,
   "addons": [
     {
       "id": "gutendex",
@@ -33,6 +33,39 @@
       "detailUrl": {
         "es": "https://nexo-addons.jcamachomolina503.workers.dev/catalogo/gutendex",
         "en": "https://nexo-addons.jcamachomolina503.workers.dev/en/catalog/gutendex"
+      }
+    },
+    {
+      "id": "internet-archive-texts",
+      "name": "Internet Archive",
+      "version": "1.0.0",
+      "author": "Internet Archive",
+      "license": "Mixta abierta",
+      "languages": [
+        "multi"
+      ],
+      "category": "bibliotecas",
+      "kind": "builtin",
+      "availability": "community",
+      "updatedAt": "2026-12-16",
+      "description": {
+        "es": "Millones de textos digitalizados de archive.org: búsqueda, fichas y descarga directa de EPUB o PDF cuando el ítem es abierto.",
+        "en": "Millions of digitized texts from archive.org: search, details, and direct EPUB or PDF download for openly available items."
+      },
+      "catalogs": [
+        {
+          "type": "book",
+          "id": "archive",
+          "name": "Internet Archive"
+        }
+      ],
+      "resources": [
+        "search",
+        "book-details"
+      ],
+      "detailUrl": {
+        "es": "https://nexo-addons.jcamachomolina503.workers.dev/catalogo/internet-archive-texts",
+        "en": "https://nexo-addons.jcamachomolina503.workers.dev/en/catalog/internet-archive-texts"
       }
     },
     {

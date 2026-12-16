@@ -4,7 +4,11 @@
     "name": "Gutendex",
     "version": "1.0.0",
     "catalogs": [
-      { "type": "book-catalog", "id": "gutendex", "name": "Project Gutenberg (via Gutendex)" }
+      {
+        "type": "book-catalog",
+        "id": "gutendex",
+        "name": "Project Gutenberg (via Gutendex)"
+      }
     ],
     "resources": ["search", "book-details"],
     "author": "Project Gutenberg",
@@ -25,7 +29,13 @@
     "id": "standard-ebooks",
     "name": "Standard Ebooks",
     "version": "1.0.0",
-    "catalogs": [{ "type": "book-catalog", "id": "standard-ebooks", "name": "Standard Ebooks" }],
+    "catalogs": [
+      {
+        "type": "book-catalog",
+        "id": "standard-ebooks",
+        "name": "Standard Ebooks"
+      }
+    ],
     "resources": ["search"],
     "author": "Standard Ebooks",
     "license": "Dominio público",
@@ -45,7 +55,13 @@
     "id": "librivox",
     "name": "LibriVox",
     "version": "1.0.0",
-    "catalogs": [{ "type": "book-catalog", "id": "librivox", "name": "LibriVox" }],
+    "catalogs": [
+      {
+        "type": "book-catalog",
+        "id": "librivox",
+        "name": "LibriVox"
+      }
+    ],
     "resources": ["search"],
     "author": "LibriVox",
     "license": "Dominio público",
@@ -65,7 +81,13 @@
     "id": "wikisource",
     "name": "Wikisource",
     "version": "1.0.0",
-    "catalogs": [{ "type": "book-catalog", "id": "wikisource", "name": "Wikisource" }],
+    "catalogs": [
+      {
+        "type": "book-catalog",
+        "id": "wikisource",
+        "name": "Wikisource"
+      }
+    ],
     "resources": ["search"],
     "author": "Wikimedia",
     "license": "Mixta abierta",
@@ -85,7 +107,13 @@
     "id": "faded-page",
     "name": "Faded Page",
     "version": "1.0.0",
-    "catalogs": [{ "type": "book-catalog", "id": "faded-page", "name": "Faded Page" }],
+    "catalogs": [
+      {
+        "type": "book-catalog",
+        "id": "faded-page",
+        "name": "Faded Page"
+      }
+    ],
     "resources": ["search"],
     "author": "Faded Page",
     "license": "Dominio público (CA)",
@@ -99,6 +127,32 @@
     "description": {
       "es": "Libros canadienses en dominio público, digitalizados por voluntarios.",
       "en": "Canadian public-domain books, digitized by volunteers."
+    }
+  },
+  {
+    "id": "internet-archive-texts",
+    "name": "Internet Archive",
+    "version": "1.0.0",
+    "catalogs": [
+      {
+        "type": "book",
+        "id": "archive",
+        "name": "Internet Archive"
+      }
+    ],
+    "resources": ["search", "book-details"],
+    "author": "Internet Archive",
+    "license": "Mixta abierta",
+    "languages": ["multi"],
+    "category": "bibliotecas",
+    "kind": "builtin",
+    "availability": "community",
+    "updatedAt": "2026-12-16",
+    "icon": "archive",
+    "installUrl": "https://nexo-addon-internet-archive.jcamachomolina503.workers.dev/manifest.json",
+    "description": {
+      "es": "Millones de textos digitalizados de archive.org: búsqueda, fichas y descarga directa de EPUB o PDF cuando el ítem es abierto.",
+      "en": "Millions of digitized texts from archive.org: search, details, and direct EPUB or PDF download for openly available items."
     }
   }
 ]

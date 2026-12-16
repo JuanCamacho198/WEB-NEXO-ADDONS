@@ -76,4 +76,18 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://nexo-addons.jcamachomolina503.workers.dev/catalogo/standard-ebooks" />
     <lastmod>2026-08-28</lastmod>
   </url>
+  <url>
+    <loc>https://nexo-addons.jcamachomolina503.workers.dev/catalogo/internet-archive-texts</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://nexo-addons.jcamachomolina503.workers.dev/catalogo/internet-archive-texts" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://nexo-addons.jcamachomolina503.workers.dev/en/catalog/internet-archive-texts" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nexo-addons.jcamachomolina503.workers.dev/catalogo/internet-archive-texts" />
+    <lastmod>2026-12-16</lastmod>
+  </url>
+  <url>
+    <loc>https://nexo-addons.jcamachomolina503.workers.dev/en/catalog/internet-archive-texts</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://nexo-addons.jcamachomolina503.workers.dev/catalogo/internet-archive-texts" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://nexo-addons.jcamachomolina503.workers.dev/en/catalog/internet-archive-texts" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://nexo-addons.jcamachomolina503.workers.dev/catalogo/internet-archive-texts" />
+    <lastmod>2026-12-16</lastmod>
+  </url>
 </urlset>
