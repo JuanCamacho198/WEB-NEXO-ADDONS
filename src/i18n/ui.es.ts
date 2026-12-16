@@ -2,14 +2,14 @@ import type { UiKey } from '@/i18n/ui.en';
 
 export const messagesEs: Record<UiKey, string> = {
   'brand.name': 'NEXO',
+  'brand.addons': 'Addons',
   'nav.aria': 'Navegación principal',
   'nav.home': 'Inicio',
   'nav.catalog': 'Catálogo',
-  'nav.submit': 'Enviar addon',
+  'nav.submit': 'Publicar un addon',
   'nav.docs': 'Documentación',
-  'nav.langToggleAria': 'Cambiar idioma',
-  'nav.menuOpen': 'Abrir menú',
-  'nav.menuClose': 'Cerrar menú',
+  'nav.viewInThisLanguage': 'Ver en español',
+  'nav.menu': 'Menú',
   'footer.aria': 'Pie de página',
   'catalog.title': 'Catálogo de addons',
   'catalog.pageTitle': 'Catálogo de addons — NEXO',

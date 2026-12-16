@@ -1,37 +1,20 @@
 ---
 import { getLocaleFromUrl, t, type UiLocale } from '@/i18n';
-import type { UiKey } from '@/i18n/ui.en';
 
 const locale: UiLocale = getLocaleFromUrl(Astro.url);
-const pathname = Astro.url.pathname;
-
-interface NavLink {
-  href: string;
-  key: UiKey;
-}
-
-const links: NavLink[] =
-  locale === 'es'
-    ? [
-        { href: '/', key: 'nav.home' },
-        { href: '/catalogo', key: 'nav.catalog' },
-        { href: '/enviar', key: 'nav.submit' },
-        { href: '/docs', key: 'nav.docs' },
-      ]
-    : [
-        { href: '/en/', key: 'nav.home' },
-        { href: '/en/catalog', key: 'nav.catalog' },
-        { href: '/en/submit', key: 'nav.submit' },
-        { href: '/en/docs', key: 'nav.docs' },
-      ];
+// The build serves pages with a trailing slash, the dev server without one.
+const pathname = Astro.url.pathname.replace(/\/$/, '') || '/';
 
 const brandHref = locale === 'es' ? '/' : '/en/';
+const catalogHref = locale === 'es' ? '/catalogo' : '/en/catalog';
+const submitHref = locale === 'es' ? '/enviar' : '/en/submit';
+const docsHref = locale === 'es' ? '/docs' : '/en/docs';
 
-function isActive(href: string): boolean {
-  if (href === '/' || href === '/en/') {
-    return pathname === '/' || pathname === '/en' || pathname === '/en/';
-  }
-  return pathname === href || pathname.startsWith(`${href}/`);
+const isHome = pathname === '/' || pathname === '/en';
+
+function currentFor(href: string): 'page' | 'true' | undefined {
+  if (pathname === href) return 'page';
+  return pathname.startsWith(`${href}/`) ? 'true' : undefined;
 }
 
 const esToEn: Record<string, string> = {
@@ -48,7 +31,6 @@ function samePageHref(): string {
     if (detail) return `/en/catalog/${detail[1]}`;
     return '/en/';
   }
-  if (pathname === '/en' || pathname === '/en/') return '/';
   const enDetail = pathname.match(/^\/en\/catalog\/(.+)$/);
   if (enDetail) return `/catalogo/${enDetail[1]}`;
   for (const [es, en] of Object.entries(esToEn)) {
@@ -57,118 +39,119 @@ function samePageHref(): string {
   return '/';
 }
 
-const other = locale === 'es' ? 'en' : 'es';
-const otherHref = samePageHref();
-const menuOpenLabel = t(locale, 'nav.menuOpen');
-const menuCloseLabel = t(locale, 'nav.menuClose');
+const other: UiLocale = locale === 'es' ? 'en' : 'es';
+
+const menuLinks = [
+  { href: submitHref, label: t(locale, 'nav.submit') },
+  { href: docsHref, label: t(locale, 'nav.docs') },
+];
+
+const focusRing = 'outline-accent focus-visible:outline-2';
+
+// The logo is a bookmark, so a small one marks the reader's place: it hangs
+// from the top edge of the bar, or from the left edge of a mobile menu row.
+const ribbon = 'before:absolute before:bg-accent before:forced-color-adjust-none';
+const ribbonInBar = `${ribbon} before:-top-2.5 before:left-1/2 before:h-4 before:w-2.5 before:-translate-x-1/2 before:[clip-path:polygon(0_0,100%_0,100%_100%,50%_70%,0_100%)]`;
+const ribbonInMenu = `${ribbon} before:top-1/2 before:left-0 before:h-2.5 before:w-3 before:-translate-y-1/2 before:[clip-path:polygon(0_0,100%_0,70%_50%,100%_100%,0_100%)] md:before:-top-2.5 md:before:left-1/2 md:before:h-4 md:before:w-2.5 md:before:-translate-x-1/2 md:before:translate-y-0 md:before:[clip-path:polygon(0_0,100%_0,100%_100%,50%_70%,0_100%)]`;
+
+const menuItem = `relative flex min-h-14 items-center px-4 whitespace-nowrap decoration-accent underline-offset-4 transition-colors hover:text-text-primary hover:underline focus-visible:-outline-offset-2 active:text-accent md:min-h-11 md:rounded-sm md:px-3 md:focus-visible:outline-offset-0 ${focusRing}`;
 ---
 
-<nav class="border-b border-border-subtle bg-surface-1" aria-label={t(locale, 'nav.aria')}>
-  <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
-    <a href={brandHref} class="font-serif text-lg font-bold text-text-primary">
-      <span class="text-accent">{t(locale, 'brand.name')}</span>
+<nav
+  class="group border-b border-border-subtle bg-surface-1"
+  aria-label={t(locale, 'nav.aria')}
+  data-nav
+>
+  <div class="mx-auto flex h-16 max-w-6xl items-center px-4">
+    <a
+      href={brandHref}
+      aria-current={isHome ? 'page' : undefined}
+      class={`flex h-11 items-center gap-2.5 rounded-sm whitespace-nowrap focus-visible:outline-offset-4 ${focusRing}`}
+    >
+      <img src="/favicon.svg" alt="" width="21" height="32" class="h-8 w-auto" />
+      <span
+        class:list={[
+          'relative flex h-11 items-center font-serif text-xl font-bold text-text-primary',
+          isHome && ribbonInBar,
+        ]}
+      >
+        <span>
+          <span class="text-accent">{t(locale, 'brand.name')}</span>
+          {` ${t(locale, 'brand.addons')}`}
+          <span class="sr-only">{`, ${t(locale, 'nav.home')}`}</span>
+        </span>
+      </span>
     </a>
-    <div class="flex items-center gap-6">
-      <button
-        type="button"
-        data-nav-toggle
-        class="rounded-md border border-border-subtle p-2 text-text-secondary transition hover:border-accent hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:hidden"
-        aria-expanded="false"
-        aria-controls="mobile-nav"
-        aria-label={menuOpenLabel}
+    <a
+      href={catalogHref}
+      aria-current={currentFor(catalogHref)}
+      class:list={[
+        'relative ml-auto flex h-11 items-center rounded-sm px-2 font-semibold whitespace-nowrap text-text-primary decoration-accent underline-offset-4 transition-colors hover:underline active:text-accent md:ml-5 md:px-3',
+        focusRing,
+        currentFor(catalogHref) && ribbonInBar,
+      ]}
+    >
+      {t(locale, 'nav.catalog')}
+    </a>
+    <button
+      type="button"
+      popovertarget="nav-menu"
+      aria-label={t(locale, 'nav.menu')}
+      class={`-mr-2 grid size-11 shrink-0 place-items-center rounded-sm text-text-primary transition-colors group-has-[:popover-open]:bg-border-subtle hover:bg-surface-2 active:text-accent md:hidden ${focusRing}`}
+    >
+      <svg
+        viewBox="0 0 20 20"
+        class="size-6"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.75"
+        stroke-linecap="round"
+        aria-hidden="true"
       >
-        <svg
-          width="20"
-          height="20"
-          viewBox="0 0 20 20"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          aria-hidden="true"
+        <path d="M3 5h14M3 10h14M3 15h14" class="group-has-[:popover-open]:hidden"></path>
+        <path d="M5 5l10 10M15 5L5 15" class="hidden group-has-[:popover-open]:inline"></path>
+      </svg>
+    </button>
+    <div
+      id="nav-menu"
+      popover
+      class="absolute inset-x-0 top-16 bottom-auto w-full border-y border-border-subtle bg-surface-1 motion-safe:transition motion-safe:duration-200 motion-safe:starting:open:-translate-y-2 motion-safe:starting:open:opacity-0 md:static md:ml-auto md:flex md:w-auto md:items-center md:overflow-visible md:border-0 md:bg-transparent"
+    >
+      {menuLinks.map(({ href, label }) => (
+        <a
+          href={href}
+          aria-current={currentFor(href)}
+          class:list={[
+            menuItem,
+            currentFor(href) ? `text-text-primary ${ribbonInMenu}` : 'text-text-secondary',
+          ]}
         >
-          <line x1="3" y1="5" x2="17" y2="5"></line>
-          <line x1="3" y1="10" x2="17" y2="10"></line>
-          <line x1="3" y1="15" x2="17" y2="15"></line>
-        </svg>
-      </button>
-      <div class="hidden items-center gap-6 sm:flex">
-        {links.map((link) => {
-          const active = isActive(link.href);
-          return (
-            <a
-              href={link.href}
-              aria-current={active ? 'page' : undefined}
-              class={
-                active
-                  ? 'font-medium text-accent transition hover:text-accent'
-                  : 'text-text-secondary transition hover:text-accent'
-              }
-            >
-              {t(locale, link.key)}
-            </a>
-          );
-        })}
-      </div>
+          {label}
+        </a>
+      ))}
       <a
-        href={otherHref}
-        class="rounded-md border border-border-subtle px-2 py-1 text-sm text-text-muted transition hover:border-accent hover:text-accent"
-        aria-label={t(locale, 'nav.langToggleAria')}
+        href={samePageHref()}
+        lang={other}
+        hreflang={other}
+        class={`border-t border-border-subtle text-text-secondary md:-mr-3 md:ml-3 md:border-0 ${menuItem}`}
       >
-        {other.toUpperCase()}
+        {t(other, 'nav.viewInThisLanguage')}
       </a>
     </div>
   </div>
-  <div
-    id="mobile-nav"
-    data-nav-panel
-    hidden
-    class="border-b border-border-subtle bg-surface-1 sm:hidden"
-  >
-    <div class="flex flex-col gap-1 px-4 pb-3">
-      {links.map((link) => {
-        const active = isActive(link.href);
-        return (
-          <a
-            href={link.href}
-            aria-current={active ? 'page' : undefined}
-            class={
-              active
-                ? 'rounded-md px-2 py-2 font-medium text-accent transition hover:text-accent'
-                : 'rounded-md px-2 py-2 text-text-secondary transition hover:text-accent'
-            }
-          >
-            {t(locale, link.key)}
-          </a>
-        );
-      })}
-      <a
-        href={otherHref}
-        class="mt-1 rounded-md border border-border-subtle px-2 py-2 text-sm text-text-muted transition hover:border-accent hover:text-accent"
-        aria-label={t(locale, 'nav.langToggleAria')}
-      >
-        {other.toUpperCase()}
-      </a>
-    </div>
-  </div>
-  <script define:vars={{ menuOpenLabel, menuCloseLabel }}>
-    const nav = document.currentScript.closest('nav');
-    const btn = nav.querySelector('[data-nav-toggle]');
-    const panel = nav.querySelector('[data-nav-panel]');
-    function setOpen(open) {
-      btn.setAttribute('aria-expanded', String(open));
-      btn.setAttribute('aria-label', open ? menuCloseLabel : menuOpenLabel);
-      panel.hidden = !open;
-    }
-    btn.addEventListener('click', () => setOpen(panel.hidden));
-    panel.addEventListener('click', (e) => {
-      if (e.target.closest('a')) setOpen(false);
-    });
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && !panel.hidden) {
-        setOpen(false);
-        btn.focus();
-      }
-    });
-  </script>
 </nav>
+
+<script>
+  const nav = document.querySelector<HTMLElement>('[data-nav]')!;
+  const menu = nav.querySelector<HTMLElement>('[popover]')!;
+  const close = () => menu.hidePopover();
+
+  matchMedia('(min-width: 48rem)').addEventListener('change', close);
+  menu.addEventListener('click', (e) => {
+    if ((e.target as Element).closest('a')) close();
+  });
+  // The open menu covers the page, so it must not hide what Tab reaches next.
+  menu.addEventListener('focusout', (e) => {
+    if (e.relatedTarget && !nav.contains(e.relatedTarget as Node)) close();
+  });
+</script>
