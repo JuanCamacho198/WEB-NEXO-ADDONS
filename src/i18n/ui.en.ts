@@ -1,4 +1,7 @@
+import { communityEn } from '@/i18n/community.en';
+
 export const messagesEn = {
+  ...communityEn,
   'brand.name': 'NEXO',
   'brand.addons': 'Addons',
   'nav.aria': 'Main navigation',
@@ -46,7 +49,7 @@ export const messagesEn = {
   'catalog.groupBuiltin': 'Included in NEXO',
   'catalog.groupCommunity': 'From the community',
   'catalog.communityEmptySub':
-    'There are none yet. When someone publishes an addon, it will show up here and can be installed by URL from the app.',
+    'There are none yet. Publish yours in a minute: no GitHub account and nobody to wait for.',
   'catalog.roadmapTitle': 'In the works',
   'catalog.roadmapSub': 'These addons are registered, but you cannot use them in NEXO yet.',
   'catalog.cat.dominio-publico': 'Public domain',
@@ -132,11 +135,11 @@ export const messagesEn = {
   'home.step3Community': 'Community addons are installed with their URL from the Addons section.',
   'home.publishTitle': 'Publish your own addon',
   'home.publishSub':
-    'An addon is a JSON file that describes your book catalog. Host it at an HTTPS URL and propose it on GitHub; a maintainer reviews it before it joins the directory.',
+    'An addon is a JSON file that describes your book catalog. Host it at an HTTPS URL and paste it here: if it passes the automatic checks, it is in the catalog at once. No GitHub account and no approval.',
   'home.publishExample': 'The {{name}} manifest',
   'submit.title': 'Publish an addon',
   'submit.subtitle':
-    'An addon is a JSON file that connects your book catalog to NEXO. You need an HTTPS site to host it on and a GitHub account to submit it.',
+    'An addon is a JSON file that connects your book catalog to NEXO. You need an HTTPS site to host it on. No GitHub account and no approval: if it passes the checks, it is in the catalog at once.',
   'submit.skipToForm': 'My file is already online: go to the submission',
   'submit.prepareTitle': 'Prepare the manifest',
   'submit.prepareSub':
@@ -164,26 +167,22 @@ export const messagesEn = {
     'The `Content-Type` is `application/json` or ends in `+json`. GitHub raw links do not work: they arrive as `text/plain`.',
   'submit.checkSizeTitle': 'Up to 64 KB',
   'submit.checkSizeSub': 'The file is no larger than that.',
-  'submit.sendTitle': 'Send it for review',
-  'submit.sendSub': 'You submit through a GitHub form that creates an issue with your proposal.',
+  'submit.sendTitle': 'Publish it',
+  'submit.sendSub':
+    'Paste your manifest URL and press Check. If it passes the automatic checks, you fill in four details and it goes live.',
   'submit.sendConfirm':
-    'At the end you confirm that you are the author, or are submitting with the author’s knowledge, and that you take responsibility for the content the manifest points to.',
-  'submit.needsTitle': 'Have ready what the form asks for',
+    'It will appear labelled “Community · unreviewed”. You confirm that you are the author, or have their permission, and that you take responsibility for the content the manifest points to.',
+  'submit.needsTitle': 'Have these details ready',
   'submit.needUrl': 'The manifest URL.',
-  'submit.needName': 'The addon’s name and its author or owner.',
-  'submit.needDescription': 'A description of one or two sentences, in Spanish and in English.',
+  'submit.needName': 'Your name, or your team’s, as the author.',
+  'submit.needDescription':
+    'A description of one or two sentences, in Spanish, in English or in both.',
   'submit.needCategory': 'The catalog’s category and languages.',
   'submit.formCta': 'Open the form on GitHub',
   'submit.nextTitle': 'What happens next',
-  'submit.nextCheckTitle': 'Automatic validation',
+  'submit.nextCheckTitle': 'It is in the catalog at once',
   'submit.nextCheckSub':
-    'If the manifest fails, a comment on your issue explains why. Fix it and reply there so the validation can be repeated. If your server does not respond, the submission is on hold, not rejected.',
-  'submit.nextReviewTitle': 'Maintainer review',
-  'submit.nextReviewSub':
-    'If the manifest is valid, a pull request opens with your addon’s catalog entry. A maintainer reviews it and may accept or decline it. There is no guaranteed timeline.',
-  'submit.nextListedTitle': 'Listing in the catalog',
-  'submit.nextListedSub':
-    'If it is accepted, your addon appears in the catalog with the next site update. Anyone can then install it in NEXO with the manifest URL.',
+    'If the manifest and the addon’s catalog pass the automatic checks, it is published right away. Nobody approves it first. You get a key to edit or withdraw it whenever you want.',
   'docs.title': 'Addon manifest v3',
   'docs.subtitle':
     'An addon is a v3 manifest: a JSON file hosted at an HTTPS URL that declares its types, catalogs and resources. Here are its fields, what those resources must return, how to validate it, and what each error means.',

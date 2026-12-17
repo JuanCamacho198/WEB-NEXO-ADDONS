@@ -156,7 +156,7 @@ const addonBullets = [...visibleAddons]
   .map((a) => `- ${a.name} — ${a.description.en} — ${abs(`/catalogo/${a.id}`)}`);
 const llms = `# NEXO Addons
 
-> Community directory of book catalogs (addons) for NEXO. Search, filter, and open any addon for details.
+> Directory of book catalogs (addons) for NEXO. Search, filter, and open any addon for details. Verified addons are listed here; addons published by their authors appear in the catalog page, marked as unreviewed.
 
 ## Routes
 
@@ -180,7 +180,7 @@ ${addonBullets.join('\n')}
 
 ## Contribute
 
-Propose a new addon at https://github.com/JuanCamacho198/WEB-NEXO-ADDONS (see the submit page).
+Anyone can publish an addon, with no GitHub account and no approval: paste the manifest URL at ${abs('/en/submit')} (Spanish: ${abs('/enviar')}). If it passes the automatic checks it is listed at once, labelled "Community · unreviewed". It is checked again every day, taken off the list after 7 days without answering until it answers again, and hidden after several reports until a maintainer looks at it. Community addons are loaded in the browser and are not part of the catalog above or of catalog.json.
 `;
 
 // --- robots.txt ---------------------------------------------------------------------

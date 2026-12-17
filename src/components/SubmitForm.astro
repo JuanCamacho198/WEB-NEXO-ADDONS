@@ -1,0 +1,182 @@
+---
+import CommunityCopy from '@/components/CommunityCopy.astro';
+import DetailsFields from '@/components/DetailsFields.astro';
+import ErrorBox from '@/components/ErrorBox.astro';
+import {
+  fieldControl,
+  fieldError,
+  fieldHint,
+  fieldLabel,
+  ghostButton,
+  quietLink,
+  solidButton,
+} from '@/components/styles';
+import { t, type UiLocale } from '@/i18n';
+
+export interface Props {
+  locale: UiLocale;
+  formUrl: string;
+}
+
+const { locale, formUrl } = Astro.props;
+
+const factRow = 'grid gap-x-4 sm:grid-cols-[7rem_minmax(0,1fr)]';
+const subTitle = 'font-serif text-xl leading-tight font-bold tracking-tight text-text-primary';
+---
+
+<div data-publish-root>
+  <div data-fallback>
+    <p data-fallback-nojs class="max-w-prose leading-relaxed text-text-secondary">
+      {t(locale, 'community.fallbackNoJs')}
+    </p>
+    <p
+      data-fallback-unavailable
+      hidden
+      tabindex="-1"
+      class="max-w-prose leading-relaxed text-text-secondary outline-accent focus-visible:outline-2 focus-visible:outline-offset-4"
+    >
+      {t(locale, 'community.fallbackUnavailable')}
+    </p>
+    <a href={formUrl} class={`mt-4 max-sm:w-full ${solidButton}`}>
+      {t(locale, 'submit.formCta')}
+    </a>
+  </div>
+
+  <div data-app hidden>
+    <form data-check-form novalidate>
+      <label for="pub-url" class={fieldLabel}>
+        {t(locale, 'community.urlLabel')}
+      </label>
+      <p id="pub-url-hint" class={fieldHint}>
+        {t(locale, 'community.urlHint')}
+      </p>
+      <input
+        id="pub-url"
+        data-url
+        type="url"
+        inputmode="url"
+        autocomplete="off"
+        autocapitalize="off"
+        spellcheck="false"
+        aria-describedby="pub-url-hint pub-url-error"
+        class={`mt-2 font-mono text-sm ${fieldControl}`}
+      />
+      <ErrorBox locale={locale} id="pub-url-error" />
+      <div class="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2">
+        <button
+          type="submit"
+          data-check-button
+          class={`max-sm:w-full ${solidButton}`}
+          data-solid={solidButton}
+          data-ghost={`max-sm:w-full ${ghostButton}`}
+        >
+          <span data-label>{t(locale, 'community.check')}</span>
+        </button>
+        <p data-busy-status role="status" class="text-sm text-text-secondary"></p>
+      </div>
+    </form>
+
+    <section data-result hidden aria-labelledby="pub-result-title" class="mt-10">
+      <h3 id="pub-result-title" tabindex="-1" class={`${subTitle} outline-accent`}>
+        {t(locale, 'community.resultTitle')}
+      </h3>
+      <dl class="mt-4 grid gap-2">
+        <div class={factRow}>
+          <dt class="text-sm text-text-muted">{t(locale, 'community.factName')}</dt>
+          <dd data-fact="name" class="font-semibold wrap-anywhere text-text-primary"></dd>
+        </div>
+        <div class={factRow}>
+          <dt class="text-sm text-text-muted">{t(locale, 'community.factVersion')}</dt>
+          <dd data-fact="version" class="wrap-anywhere text-text-primary"></dd>
+        </div>
+        <div data-fact-license-row class={factRow}>
+          <dt class="text-sm text-text-muted">{t(locale, 'community.factLicense')}</dt>
+          <dd data-fact="license" class="wrap-anywhere text-text-primary"></dd>
+        </div>
+      </dl>
+      <p class={fieldHint}>{t(locale, 'community.fromManifest')}</p>
+      <p data-proof class="mt-4 leading-relaxed wrap-anywhere text-text-secondary"></p>
+
+      <form data-publish-form novalidate class="mt-8">
+        <DetailsFields locale={locale} prefix="pub" licenseHidden licenseHint />
+
+        <div data-preview-wrap class="mt-8">
+          <h4 class="font-semibold text-text-primary">{t(locale, 'community.previewTitle')}</h4>
+          <ul data-preview-list class="mt-1"></ul>
+        </div>
+
+        <div class="mt-6">
+          <label class="flex cursor-pointer items-start gap-3 py-2">
+            <input
+              data-responsibility
+              type="checkbox"
+              aria-describedby="pub-resp-error"
+              class="mt-0.5 h-5 w-5 shrink-0 cursor-pointer accent-accent outline-accent focus-visible:outline-2 focus-visible:outline-offset-2"
+            />
+            <span class="leading-relaxed text-text-primary">
+              {t(locale, 'community.responsibility')}
+            </span>
+          </label>
+          <p id="pub-resp-error" data-resp-error hidden class={fieldError}></p>
+        </div>
+
+        <div class="mt-4">
+          <p class={fieldLabel} id="pub-captcha-label">
+            {t(locale, 'community.captchaLabel')}
+          </p>
+          <p data-captcha-status class={fieldHint}></p>
+          <div data-captcha class="mt-2"></div>
+          <p
+            id="pub-captcha-error"
+            data-captcha-error
+            hidden
+            tabindex="-1"
+            class={`${fieldError} outline-accent focus-visible:outline-2 focus-visible:outline-offset-2`}
+          ></p>
+        </div>
+
+        <ErrorBox locale={locale} id="pub-publish-error" />
+
+        <p class={`${fieldHint} max-w-prose`}>{t(locale, 'community.privacy')}</p>
+        <button type="submit" data-publish-button class={`mt-5 max-sm:w-full ${solidButton}`}>
+          <span data-label>{t(locale, 'community.publish')}</span>
+        </button>
+      </form>
+    </section>
+
+    <section data-done hidden aria-labelledby="pub-done-title" class="mt-10">
+      <h3 id="pub-done-title" tabindex="-1" class={`${subTitle} outline-accent`}>
+        {t(locale, 'community.doneTitle')}
+      </h3>
+      <p class="mt-2 max-w-prose leading-relaxed text-text-secondary">
+        {t(locale, 'community.doneSub')}
+      </p>
+      <a data-done-link href="#pub-done-title" class={`mt-2 ${quietLink}`}>
+        {t(locale, 'community.doneLink')}
+      </a>
+      <div class="mt-8 rounded-lg border border-accent-soft/60 p-4 sm:p-5">
+        <h4 class="font-semibold text-text-primary">{t(locale, 'community.keyTitle')}</h4>
+        <p class="mt-2 max-w-prose leading-relaxed text-text-primary">
+          {t(locale, 'community.keyWarn')}
+        </p>
+        <p
+          id="pub-manage-key"
+          data-manage-key
+          class="mt-3 rounded-lg bg-surface-1 p-3 font-mono text-sm leading-relaxed wrap-anywhere text-text-primary select-all"
+        ></p>
+        <div class="mt-3">
+          <CommunityCopy locale={locale} from="pub-manage-key" />
+        </div>
+      </div>
+    </section>
+
+    <a data-other-way href={formUrl} class={`mt-8 ${quietLink}`}>
+      {t(locale, 'community.otherWay')}
+    </a>
+  </div>
+</div>
+
+<script>
+  import { initPublish } from '@/community/publish';
+  initPublish();
+</script>

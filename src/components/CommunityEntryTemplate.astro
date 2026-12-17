@@ -1,0 +1,63 @@
+---
+import { t, type UiLocale } from '@/i18n';
+
+export interface Props {
+  locale: UiLocale;
+}
+
+const { locale } = Astro.props;
+---
+
+<template data-community-entry>
+  <li
+    data-entry
+    class="group relative grid grid-cols-[2.5rem_minmax(0,1fr)] grid-rows-[auto_1fr] gap-x-4 border-t border-border-subtle py-6 sm:grid-cols-[3rem_minmax(0,1fr)] sm:gap-x-6"
+  >
+    <span
+      data-e-spine
+      class="row-span-2 flex min-h-28 flex-col items-center rounded-sm py-2.5 transition-transform duration-200 group-hover:-translate-y-1.5 motion-reduce:transition-none"
+      aria-hidden="true"
+    >
+      <span data-e-band class="h-[7px] w-full border-y-2"></span>
+      <span data-e-icon class="mt-4"></span>
+      <span data-e-band class="mt-auto w-full border-t-2"></span>
+    </span>
+    <div class="min-w-0">
+      <h3 class="font-serif text-2xl leading-tight font-bold tracking-tight wrap-anywhere text-text-primary">
+        <a
+          data-e-link
+          class="underline decoration-text-muted underline-offset-4 transition-colors group-hover:text-accent group-hover:decoration-accent group-active:text-accent-soft after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:rounded-sm focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-accent"
+        ></a>
+      </h3>
+      <p data-e-author class="mt-1 text-sm wrap-anywhere text-text-muted"></p>
+      <p
+        data-e-description
+        class="mt-2 max-w-prose leading-relaxed wrap-anywhere text-text-secondary"
+      ></p>
+    </div>
+    <dl class="col-start-2 mt-3 flex flex-wrap content-start items-center gap-x-5 gap-y-1 text-sm text-text-secondary">
+      <div>
+        <dt class="sr-only">{t(locale, 'community.tagFull')}</dt>
+        <dd class="rounded-sm border border-accent-soft/60 px-2 py-0.5 font-semibold text-accent-soft">
+          {t(locale, 'community.tag')}
+        </dd>
+      </div>
+      <div>
+        <dt class="sr-only">{t(locale, 'catalog.filter.categories')}</dt>
+        <dd data-e-category class="text-text-primary"></dd>
+      </div>
+      <div>
+        <dt class="sr-only">{t(locale, 'catalog.filter.languages')}</dt>
+        <dd data-e-languages></dd>
+      </div>
+      <div data-e-details>
+        <dt class="sr-only">{t(locale, 'catalog.filter.caps')}</dt>
+        <dd>{t(locale, 'catalog.filter.capDetails')}</dd>
+      </div>
+      <div data-e-updated-row>
+        <dt class="sr-only">{t(locale, 'catalog.filter.updated')}</dt>
+        <dd data-e-updated class="text-text-muted"></dd>
+      </div>
+    </dl>
+  </li>
+</template>

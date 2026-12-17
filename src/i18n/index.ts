@@ -36,3 +36,10 @@ export function getLocaleFromUrl(url: URL): UiLocale {
   }
   return defaultLocale;
 }
+
+/** The entries whose key starts with one of `prefixes`, for scripts that read them from the page. */
+export function messagesFor(locale: UiLocale, prefixes: readonly string[]): Record<string, string> {
+  return Object.fromEntries(
+    Object.entries(dictionaries[locale]).filter(([key]) => prefixes.some((p) => key.startsWith(p))),
+  );
+}

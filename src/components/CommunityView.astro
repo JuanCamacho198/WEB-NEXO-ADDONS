@@ -1,0 +1,201 @@
+---
+import CommunityCopy from '@/components/CommunityCopy.astro';
+import CommunityManage from '@/components/CommunityManage.astro';
+import CommunityReport from '@/components/CommunityReport.astro';
+import CommunityStrings from '@/components/CommunityStrings.astro';
+import { pageTitle, quietLink, sectionTitle, solidButton } from '@/components/styles';
+import { catalogHref } from '@/data/addons';
+import { t, type UiLocale } from '@/i18n';
+
+export interface Props {
+  locale: UiLocale;
+}
+
+const { locale } = Astro.props;
+
+const RELEASES_URL = 'https://github.com/JuanCamacho198/NEXO/releases';
+const siteName = `${t(locale, 'brand.name')} ${t(locale, 'brand.addons')}`;
+const stateBlock = 'mt-10 max-w-prose';
+---
+
+<div
+  data-detail-root
+  data-site-name={siteName}
+  class="mx-auto max-w-6xl px-4 pt-4 pb-20 md:pt-6 lg:pb-28"
+>
+  <nav aria-label={t(locale, 'detail.breadcrumbAria')}>
+    <ol class="flex flex-wrap items-center gap-x-2 text-sm text-text-muted">
+      <li>
+        <a href={catalogHref(locale)} class={quietLink}>
+          {t(locale, 'detail.breadcrumbCatalog')}
+        </a>
+      </li>
+      <li data-crumb hidden class="flex items-center gap-x-2">
+        <span aria-hidden="true">/</span>
+        <span data-crumb-name aria-current="page" class="wrap-anywhere"></span>
+      </li>
+    </ol>
+  </nav>
+
+  <p data-state="loading" role="status" class={`${stateBlock} text-text-secondary`}>
+    {t(locale, 'community.d.loading')}
+  </p>
+
+  <div data-state="missing" hidden class={stateBlock}>
+    <h1 tabindex="-1" class={`${pageTitle} outline-none`}>
+      {t(locale, 'community.d.notFoundTitle')}
+    </h1>
+    <p class="mt-4 leading-relaxed text-text-secondary">{t(locale, 'community.d.notFoundSub')}</p>
+    <a href={catalogHref(locale)} class={`mt-3 ${quietLink}`}>
+      {t(locale, 'community.d.backCatalog')}
+    </a>
+  </div>
+
+  <div data-state="error" hidden class={stateBlock}>
+    <h1 tabindex="-1" class={`${pageTitle} outline-none`}>
+      {t(locale, 'community.d.errorTitle')}
+    </h1>
+    <p class="mt-4 leading-relaxed text-text-secondary">{t(locale, 'community.d.errorSub')}</p>
+    <div class="mt-3 flex flex-wrap items-center gap-x-6">
+      <button type="button" data-retry class={`cursor-pointer ${quietLink}`}>
+        {t(locale, 'community.retry')}
+      </button>
+      <a href={catalogHref(locale)} class={quietLink}>
+        {t(locale, 'community.d.backCatalog')}
+      </a>
+    </div>
+  </div>
+
+  <div data-state="withdrawn" hidden class={stateBlock}>
+    <h1 tabindex="-1" class={`${pageTitle} outline-none`}>
+      {t(locale, 'community.m.withdrawn')}
+    </h1>
+    <a href={catalogHref(locale)} class={`mt-3 ${quietLink}`}>
+      {t(locale, 'community.d.backCatalog')}
+    </a>
+  </div>
+
+  <div data-state="ready" hidden>
+    <div class="mt-4 grid grid-cols-[3rem_minmax(0,1fr)] gap-x-5 md:mt-6 md:grid-cols-[5rem_minmax(0,1fr)] md:grid-rows-[auto_1fr] md:gap-x-10 lg:grid-cols-[6rem_minmax(0,1fr)_18rem] lg:gap-x-12">
+      <span
+        data-spine
+        class="flex flex-col items-center rounded-sm py-2.5 md:row-span-2 md:py-4"
+        aria-hidden="true"
+      >
+        <span data-band class="h-[7px] w-full border-y-2 md:h-2.5"></span>
+        <span data-icon class="mt-4 md:mt-7"></span>
+        <span data-band class="mt-auto w-full border-t-2"></span>
+      </span>
+
+      <header class="min-w-0 py-2 md:py-4">
+        <h1 tabindex="-1" data-name class={`${pageTitle} wrap-anywhere outline-none`}></h1>
+        <p class="mt-4">
+          <span class="inline-block rounded-sm border border-accent-soft/60 px-2 py-0.5 text-sm font-semibold text-accent-soft">
+            {t(locale, 'community.tagFull')}
+          </span>
+        </p>
+        <p data-author class="mt-3 text-base wrap-anywhere text-text-muted"></p>
+        <p
+          data-description
+          class="mt-4 max-w-prose text-lg leading-relaxed text-pretty wrap-anywhere text-text-primary lg:text-xl lg:leading-relaxed"
+        ></p>
+      </header>
+
+      <section
+        aria-labelledby="cm-install-title"
+        class="col-span-2 mt-8 min-w-0 border-t border-border-subtle pt-6 md:col-span-1 md:col-start-2 md:mt-4 md:pb-4"
+      >
+        <h2 id="cm-install-title" class={sectionTitle}>
+          {t(locale, 'community.d.installTitle')}
+        </h2>
+        <div class="mt-4 max-w-prose rounded-lg border border-accent-soft/60 px-4 py-3">
+          <p class="font-semibold text-text-primary">{t(locale, 'community.d.noticeTitle')}</p>
+          <p class="mt-1 leading-relaxed text-text-secondary">
+            {t(locale, 'community.d.noticeSub')}
+          </p>
+        </div>
+        <div
+          data-config
+          hidden
+          class="mt-4 max-w-prose rounded-lg border border-text-muted/70 px-4 py-3"
+        >
+          <p class="font-semibold text-text-primary">{t(locale, 'community.d.configTitle')}</p>
+          <p class="mt-1 leading-relaxed text-text-secondary">
+            {t(locale, 'community.d.configSub')}
+          </p>
+          <a data-config-link hidden target="_blank" rel="noopener noreferrer" class={quietLink}>
+            {t(locale, 'community.d.configLink')}
+          </a>
+        </div>
+        <div data-install hidden>
+          <div class="mt-6 flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-6">
+            <a data-install-link class={`max-sm:w-full ${solidButton}`}>
+              {t(locale, 'detail.installCta')}
+            </a>
+            <a href={RELEASES_URL} class={`justify-center ${quietLink}`}>
+              {t(locale, 'home.downloadCta')}
+            </a>
+          </div>
+          <p class="mt-6 max-w-prose leading-relaxed text-text-secondary">
+            {t(locale, 'detail.installByUrl')}
+          </p>
+          <p
+            id="cm-install-url"
+            data-install-url
+            class="mt-2 font-mono text-sm leading-relaxed wrap-anywhere text-text-primary select-all"
+          ></p>
+          <div class="mt-3">
+            <CommunityCopy
+              locale={locale}
+              from="cm-install-url"
+              label={t(locale, 'detail.copyUrl')}
+            />
+          </div>
+        </div>
+      </section>
+
+      <section
+        aria-labelledby="cm-facts-title"
+        class="col-span-2 mt-8 min-w-0 border-t border-border-subtle pt-6 md:col-span-1 md:col-start-2 lg:col-start-3 lg:row-span-2 lg:row-start-1 lg:mt-0 lg:border-t-0 lg:border-l lg:py-4 lg:pl-8"
+      >
+        <h2 id="cm-facts-title" class="font-serif text-xl leading-tight font-bold tracking-tight">
+          {t(locale, 'detail.factsTitle')}
+        </h2>
+        <dl class="mt-5 grid gap-x-8 gap-y-4 min-[26rem]:grid-cols-2 lg:grid-cols-1">
+          {[
+            ['category', t(locale, 'catalog.filter.categories')],
+            ['languages', t(locale, 'catalog.filter.languages')],
+            ['version', t(locale, 'community.d.version')],
+            ['license', t(locale, 'detail.license')],
+            ['published', t(locale, 'community.d.published')],
+            ['updated', t(locale, 'community.d.updated')],
+            ['checked', t(locale, 'community.d.checked')],
+          ].map(([key, label]) => (
+            <div>
+              <dt class="text-sm text-text-muted">{label}</dt>
+              <dd data-fact={key} class="mt-0.5 wrap-anywhere text-text-primary" />
+            </div>
+          ))}
+        </dl>
+        <button
+          type="button"
+          data-report-open
+          aria-haspopup="dialog"
+          class={`mt-5 cursor-pointer text-sm ${quietLink}`}
+        >
+          {t(locale, 'community.d.report')}
+        </button>
+      </section>
+    </div>
+
+    <CommunityManage locale={locale} />
+  </div>
+
+  <CommunityReport locale={locale} />
+  <CommunityStrings locale={locale} />
+</div>
+
+<script>
+  import { initCommunityPage } from '@/community/detail';
+  initCommunityPage();
+</script>

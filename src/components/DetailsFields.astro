@@ -1,0 +1,157 @@
+---
+import { CATEGORIES } from '@/community/form';
+import { COMMUNITY_LIMITS } from '@/community/contract';
+import { fieldControl, fieldError, fieldHint, fieldLabel } from '@/components/styles';
+import { t, type UiLocale } from '@/i18n';
+
+export interface Props {
+  locale: UiLocale;
+  /** Keeps element ids unique when two forms share a page. */
+  prefix: string;
+  /** The license row stays hidden until the script finds the manifest lacks one. */
+  licenseHidden?: boolean;
+  /** Says the manifest lacks a license; only true when publishing. */
+  licenseHint?: boolean;
+}
+
+const { locale, prefix: p, licenseHidden = false, licenseHint = false } = Astro.props;
+
+const languages = [
+  { value: 'es', label: t(locale, 'catalog.filter.langEs') },
+  { value: 'en', label: t(locale, 'catalog.filter.langEn') },
+  { value: 'multi', label: t(locale, 'catalog.filter.langMulti') },
+];
+const counter = t(locale, 'community.counter');
+const limits = COMMUNITY_LIMITS;
+const meta = 'mt-1 flex flex-wrap gap-x-4';
+---
+
+<div class="grid gap-6">
+  <div data-wrap="author">
+    <label for={`${p}-author`} class={fieldLabel}>
+      {t(locale, 'community.authorLabel')}
+    </label>
+    <input
+      id={`${p}-author`}
+      data-field="author"
+      type="text"
+      autocomplete="off"
+      aria-describedby={`${p}-author-error ${p}-author-count`}
+      class={`mt-2 ${fieldControl}`}
+    />
+    <div class={meta}>
+      <p id={`${p}-author-error`} data-error-for="author" hidden class={`${fieldError} mt-0`}></p>
+      <p
+        id={`${p}-author-count`}
+        data-counter-for="author"
+        data-max={limits.authorChars}
+        data-pattern={counter}
+        class={`${fieldHint} mt-0 ml-auto data-over:text-accent-soft`}
+      ></p>
+    </div>
+  </div>
+
+  <div data-wrap="license" hidden={licenseHidden}>
+    <label for={`${p}-license`} class={fieldLabel}>
+      {t(locale, 'community.licenseLabel')}
+    </label>
+    <input
+      id={`${p}-license`}
+      data-field="license"
+      type="text"
+      autocomplete="off"
+      aria-describedby={`${p}-license-hint ${p}-license-error ${p}-license-count`}
+      class={`mt-2 ${fieldControl}`}
+    />
+    {licenseHint && (
+      <p id={`${p}-license-hint`} class={fieldHint}>
+        {t(locale, 'community.licenseHint')}
+      </p>
+    )}
+    <div class={meta}>
+      <p id={`${p}-license-error`} data-error-for="license" hidden class={`${fieldError} mt-0`}></p>
+      <p
+        id={`${p}-license-count`}
+        data-counter-for="license"
+        data-max={limits.licenseChars}
+        data-pattern={counter}
+        class={`${fieldHint} mt-0 ml-auto data-over:text-accent-soft`}
+      ></p>
+    </div>
+  </div>
+
+  <div data-wrap="description" class="grid gap-5">
+    <p id={`${p}-desc-hint`} class={`${fieldHint} mt-0`}>
+      {t(locale, 'community.descHint')}
+    </p>
+    {[
+      { field: 'descriptionEs', label: t(locale, 'community.descEsLabel') },
+      { field: 'descriptionEn', label: t(locale, 'community.descEnLabel') },
+    ].map(({ field, label }) => (
+      <div>
+        <label for={`${p}-${field}`} class={fieldLabel}>
+          {label}
+        </label>
+        <textarea
+          id={`${p}-${field}`}
+          data-field={field}
+          rows="3"
+          aria-describedby={`${p}-desc-hint ${p}-desc-error ${p}-${field}-count`}
+          class={`mt-2 resize-y ${fieldControl}`}
+        />
+        <div class={meta}>
+          <p
+            id={`${p}-${field}-count`}
+            data-counter-for={field}
+            data-max={limits.descriptionChars}
+            data-pattern={counter}
+            class={`${fieldHint} mt-0 ml-auto data-over:text-accent-soft`}
+          ></p>
+        </div>
+      </div>
+    ))}
+    <p id={`${p}-desc-error`} data-error-for="description" hidden class={`${fieldError} mt-0`}></p>
+  </div>
+
+  <div data-wrap="category">
+    <label for={`${p}-category`} class={fieldLabel}>
+      {t(locale, 'community.categoryLabel')}
+    </label>
+    <select
+      id={`${p}-category`}
+      data-field="category"
+      aria-describedby={`${p}-category-error`}
+      class={`mt-2 cursor-pointer ${fieldControl}`}
+    >
+      <option value="">{t(locale, 'community.categoryPlaceholder')}</option>
+      {CATEGORIES.map((c) => (
+        <option value={c}>{t(locale, `catalog.cat.${c}`)}</option>
+      ))}
+    </select>
+    <p id={`${p}-category-error`} data-error-for="category" hidden class={fieldError}></p>
+  </div>
+
+  <fieldset
+    data-wrap="languages"
+    aria-describedby={`${p}-languages-hint ${p}-languages-error`}
+    class="min-w-0"
+  >
+    <legend class={fieldLabel}>{t(locale, 'community.languagesLabel')}</legend>
+    <p id={`${p}-languages-hint`} class={fieldHint}>
+      {t(locale, 'community.languagesHint')}
+    </p>
+    <div data-field="languages" class="mt-1 flex flex-wrap gap-x-6">
+      {languages.map((lang) => (
+        <label class="flex min-h-11 cursor-pointer items-center gap-3">
+          <input
+            type="checkbox"
+            value={lang.value}
+            class="h-5 w-5 cursor-pointer accent-accent outline-accent focus-visible:outline-2 focus-visible:outline-offset-2"
+          />
+          {lang.label}
+        </label>
+      ))}
+    </div>
+    <p id={`${p}-languages-error`} data-error-for="languages" hidden class={fieldError}></p>
+  </fieldset>
+</div>
