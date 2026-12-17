@@ -88,6 +88,50 @@ describe('POST /api/check', () => {
     await expectError(await check(world), 'TYPE_UNSUPPORTED');
   });
 
+  it('only accepts addons that can serve books', async () => {
+    const world = createWorld();
+    const stream = (extra: Record<string, unknown>) =>
+      bookManifest({ catalogs: [], resources: ['stream'], ...extra });
+    for (const rejected of [
+      stream({ types: ['movie', 'series'], idPrefixes: ['tt'] }),
+      stream({ resources: [{ name: 'stream', types: ['movie'] }] }),
+      bookManifest({
+        types: ['book', 'movie'],
+        catalogs: [{ type: 'movie', id: 'm', name: 'M' }],
+        resources: ['catalog', 'meta'],
+      }),
+    ]) {
+      world.serve(MANIFEST_URL, rejected);
+      await expectError(await check(world), 'TYPE_UNSUPPORTED');
+    }
+    for (const accepted of [
+      stream({}),
+      stream({ types: ['movie', 'book'] }),
+      stream({ types: ['book'], resources: [{ name: 'stream', types: ['book'] }] }),
+    ]) {
+      world.serve(MANIFEST_URL, accepted);
+      expect((await check(world)).status).toBe(200);
+    }
+  });
+
+  it('keeps accepting v2 legacy manifests', async () => {
+    const world = createWorld();
+    world.serve(MANIFEST_URL, {
+      id: 'org.nexo.legacy',
+      name: 'Legacy Books',
+      version: '1.1.0',
+      catalogs: [{ type: 'book-catalog', id: 'popular', name: 'Popular' }],
+      resources: ['search', 'book-details', 'resolve'],
+      searchUrl: 'https://api.example.org/books?q={query}&page={page}',
+      detailsUrl: 'https://api.example.org/books/{bookId}',
+      resolveUrl: 'https://api.example.org/books/{bookId}/formats',
+    });
+    world.serve('https://api.example.org/books?q=&page=', {
+      results: [{ id: 'b1', title: 'Dracula' }],
+    });
+    expect((await check(world)).status).toBe(200);
+  });
+
   it('rejects an adult hint and bad ids', async () => {
     const world = createWorld();
     world.serve(MANIFEST_URL, bookManifest({ behaviorHints: { adult: true } }));
