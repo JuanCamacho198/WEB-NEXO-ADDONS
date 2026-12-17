@@ -75,6 +75,16 @@ describe('hourly refresh', () => {
     }
   });
 
+  it('hides an addon that stops serving books', async () => {
+    const world = await listed();
+    world.serve(
+      MANIFEST_URL,
+      bookManifest({ types: ['movie'], catalogs: [], resources: ['stream'] }),
+    );
+    await runRefresh(world.deps);
+    expect(row(world).status).toBe('hidden');
+  });
+
   it('never brings hidden or removed addons back, nor re-checks them', async () => {
     const world = await listed();
     for (const status of ['hidden', 'removed']) {
