@@ -6,6 +6,11 @@ export default defineConfig({
   },
   test: {
     environment: 'node',
-    include: ['src/i18n/*.spec.ts', 'src/data/*.spec.ts'],
+    include: [
+      'src/i18n/*.spec.ts',
+      'src/data/*.spec.ts',
+      'worker/test/*.spec.ts',
+      'src/community/*.spec.ts',
+    ],
   },
 });

@@ -3,3 +3,6 @@ dist
 .astro
 *.dist.tar.gz
 .atl
+
+.dev.vars
+.wrangler

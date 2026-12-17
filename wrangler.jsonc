@@ -7,9 +7,34 @@
   // reference already points at the new origin (see astro.config.mjs, which is
   // the single source it is generated from).
   "name": "nexo-addons",
+  "main": "worker/index.ts",
   "compatibility_date": "2025-01-01",
+  // Outbound fetches may only reach public hosts, even through a redirect.
+  "compatibility_flags": ["global_fetch_strictly_public"],
   "assets": {
     "directory": "./dist",
+    "binding": "ASSETS",
     "not_found_handling": "404-page",
+    "run_worker_first": ["/api/*"],
   },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "nexo-addons-community",
+      // PLACEHOLDER: run `wrangler d1 create nexo-addons-community` and paste the
+      // real id here. The release workflow refuses to deploy while this is zeros.
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations",
+    },
+  ],
+  "ratelimits": [
+    { "name": "CHECK_LIMITER", "namespace_id": "1001", "simple": { "limit": 10, "period": 60 } },
+    { "name": "WRITE_LIMITER", "namespace_id": "1002", "simple": { "limit": 5, "period": 60 } },
+  ],
+  "triggers": { "crons": ["0 * * * *"] },
+  "vars": {
+    // Public Turnstile site key. Empty keeps submissions disabled.
+    "TURNSTILE_SITE_KEY": "",
+  },
+  // Secret (never committed): TURNSTILE_SECRET_KEY, set with `wrangler secret put`.
 }
