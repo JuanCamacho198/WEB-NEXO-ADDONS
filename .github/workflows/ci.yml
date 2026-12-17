@@ -10,6 +10,9 @@ on:
       - 'public/**'
       - 'scripts/**'
       - 'packages/**'
+      - 'worker/**'
+      - 'migrations/**'
+      - 'wrangler.jsonc'
       - 'package.json'
       - 'bun.lock'
       - '.github/workflows/ci.yml'
@@ -20,6 +23,9 @@ on:
       - 'public/**'
       - 'scripts/**'
       - 'packages/**'
+      - 'worker/**'
+      - 'migrations/**'
+      - 'wrangler.jsonc'
       - 'package.json'
       - 'bun.lock'
       - '.github/workflows/ci.yml'
@@ -49,6 +55,12 @@ jobs:
           # Bump together with the `packageManager` field.
           bun-version: '1.4.2'
 
+      - name: Setup Node
+        # The Worker tests use node:sqlite (Node 22.5+); .node-version is the source of truth.
+        uses: actions/setup-node@v6
+        with:
+          node-version-file: '.node-version'
+
       - name: Cache Bun install
         uses: actions/cache@v6
         with:
@@ -63,6 +75,9 @@ jobs:
       - name: Astro check
         run: bun run check
 
+      - name: Worker type check
+        run: bun run check:worker
+
       - name: Check formatting
         run: bun run format:check
 
@@ -73,8 +88,8 @@ jobs:
         run: bun run check:i18n
 
       - name: Site tests
-        # Enforces the addons.json seed contract (src/data/addons.spec.ts) and
-        # the ES/EN dictionary parity spec.
+        # Enforces the addons.json seed contract (src/data/addons.spec.ts), the
+        # ES/EN dictionary parity spec and the community Worker tests (worker/test).
         run: bun run test
 
       - name: Astro build
