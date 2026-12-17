@@ -21,9 +21,7 @@
     {
       "binding": "DB",
       "database_name": "nexo-addons-community",
-      // PLACEHOLDER: run `wrangler d1 create nexo-addons-community` and paste the
-      // real id here. The release workflow refuses to deploy while this is zeros.
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "025ecf28-afb7-4a6b-ba5e-74e2ab54671c",
       "migrations_dir": "migrations",
     },
   ],
@@ -34,7 +32,7 @@
   "triggers": { "crons": ["0 * * * *"] },
   "vars": {
     // Public Turnstile site key. Empty keeps submissions disabled.
-    "TURNSTILE_SITE_KEY": "",
+    "TURNSTILE_SITE_KEY": "0x4AAAAAAG0Y2Y3FQFWlcYt9",
   },
   // Secret (never committed): TURNSTILE_SECRET_KEY, set with `wrangler secret put`.
 }
