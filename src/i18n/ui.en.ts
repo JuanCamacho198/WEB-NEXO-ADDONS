@@ -250,6 +250,8 @@ export const messagesEn = {
     'For `stream` with the `raw` shape, an object with `streams`, the list of ways to read the book. Each stream needs an HTTP(S) `url` (download) or `externalUrl` (external link). `behaviorHints.accessType` can be `public-domain`, `borrow` or `purchase`, and `behaviorHints.format` can be `epub` or `pdf`.',
   'docs.response.resolveAccess':
     'NEXO drops torrent entries (`infoHash`, `behaviorHints.bittorrent` or a `torrent` source), links that are not HTTP(S), and keeps at most 100 streams per response. The addon needs the user’s permission before fetching streams.',
+  'docs.response.cacheHints':
+    'Catalog, meta and stream envelopes may add top-level `cacheMaxAge` and `staleRevalidate`, in seconds. Invalid values are ignored, values above 86400 clamp to 24 hours, `cacheMaxAge: 0` disables caching, and `staleRevalidate` sets the stale-while-revalidate window.',
   'docs.validateTitle': 'Validate a manifest',
   'docs.validateIntro':
     'The validator downloads the manifest from its URL, so you need to host it first: it can’t read files on your computer. It lives in the WEB-NEXO-ADDONS repository, runs with Bun, accepts v3 manifests natively and adapts v2 ones.',

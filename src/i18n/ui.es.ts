@@ -255,6 +255,8 @@ export const messagesEs: Record<UiKey, string> = {
     'Para `stream` con la forma `raw`, un objeto con `streams`, la lista de formas de leer el libro. Cada stream necesita una `url` HTTP(S) (descarga) o una `externalUrl` (enlace externo). `behaviorHints.accessType` puede ser `public-domain`, `borrow` o `purchase`, y `behaviorHints.format` puede ser `epub` o `pdf`.',
   'docs.response.resolveAccess':
     'NEXO descarta las entradas de torrent (`infoHash`, `behaviorHints.bittorrent` o una fuente `torrent`), los enlaces que no son HTTP(S), y guarda como máximo 100 streams por respuesta. El addon necesita el permiso del usuario antes de pedir streams.',
+  'docs.response.cacheHints':
+    'Las respuestas de catalog, meta y stream pueden añadir `cacheMaxAge` y `staleRevalidate` en el primer nivel, en segundos. Los valores no válidos se ignoran, los que superan 86400 se limitan a 24 horas, `cacheMaxAge: 0` desactiva la caché y `staleRevalidate` define la ventana de stale-while-revalidate.',
   'docs.validateTitle': 'Validar un manifiesto',
   'docs.validateIntro':
     'El validador descarga el manifiesto de su URL, así que primero tienes que alojarlo: no lee archivos de tu equipo. Está en el repositorio WEB-NEXO-ADDONS, se ejecuta con Bun, acepta manifiestos v3 de forma nativa y adapta los v2.',
