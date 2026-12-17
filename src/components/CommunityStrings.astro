@@ -1,0 +1,29 @@
+---
+import { messagesFor, type UiLocale } from '@/i18n';
+
+export interface Props {
+  locale: UiLocale;
+}
+
+const { locale } = Astro.props;
+
+const prefixes = [
+  'community.',
+  'catalog.cat.',
+  'catalog.filter.lang',
+  'catalog.filter.categories',
+  'catalog.filter.languages',
+  'catalog.filter.caps',
+  'catalog.filter.updated',
+  'catalog.updatedOn',
+  'catalog.author',
+  'catalog.communityEmptySub',
+  'copy.',
+  'detail.license',
+  'detail.copied',
+];
+// Escaped so the dictionary can never close the script tag.
+const json = JSON.stringify(messagesFor(locale, prefixes)).replaceAll('<', '\\u003c');
+---
+
+<script is:inline type="application/json" data-community-strings set:html={json} />

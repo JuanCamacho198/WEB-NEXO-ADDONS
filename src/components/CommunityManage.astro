@@ -1,0 +1,91 @@
+---
+import DetailsFields from '@/components/DetailsFields.astro';
+import ErrorBox from '@/components/ErrorBox.astro';
+import { fieldControl, fieldHint, fieldLabel, ghostButton, quietLink } from '@/components/styles';
+import { t, type UiLocale } from '@/i18n';
+
+export interface Props {
+  locale: UiLocale;
+}
+
+const { locale } = Astro.props;
+---
+
+<details data-manage class="group mt-10 max-w-2xl">
+  <summary class="flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 rounded-lg border border-text-muted/70 px-5 py-2 text-text-primary outline-accent transition-colors hover:border-text-secondary focus-visible:outline-2 focus-visible:outline-offset-2 [&::-webkit-details-marker]:hidden">
+    {t(locale, 'community.m.summary')}
+    <svg
+      viewBox="0 0 16 16"
+      class="h-4 w-4 shrink-0 transition-transform group-open:rotate-180 motion-reduce:transition-none"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.5"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M3 6l5 5 5-5"></path>
+    </svg>
+  </summary>
+
+  <div class="mt-5">
+    <label for="mg-key" class={fieldLabel}>
+      {t(locale, 'community.m.keyLabel')}
+    </label>
+    <p id="mg-key-hint" class={fieldHint}>
+      {t(locale, 'community.m.keyHint')}
+    </p>
+    <input
+      id="mg-key"
+      data-key
+      type="password"
+      autocomplete="off"
+      autocapitalize="off"
+      spellcheck="false"
+      aria-describedby="mg-key-hint mg-key-error"
+      class={`mt-2 font-mono text-sm ${fieldControl}`}
+    />
+    <ErrorBox locale={locale} id="mg-key-error" />
+    <div class="mt-4 flex flex-col gap-2 sm:flex-row sm:gap-4">
+      <button type="button" data-edit-open class={ghostButton}>
+        {t(locale, 'community.m.edit')}
+      </button>
+      <button type="button" data-withdraw-open class={ghostButton}>
+        {t(locale, 'community.m.withdraw')}
+      </button>
+    </div>
+
+    <form data-edit-form hidden novalidate class="mt-8">
+      <DetailsFields locale={locale} prefix="mg" />
+      <ErrorBox locale={locale} id="mg-edit-error" />
+      <button type="submit" data-edit-save class={`mt-6 ${ghostButton}`}>
+        <span data-label>{t(locale, 'community.m.save')}</span>
+      </button>
+    </form>
+
+    <div data-withdraw-panel hidden class="mt-8 rounded-lg border border-accent-soft/60 p-4 sm:p-5">
+      <h3 tabindex="-1" data-withdraw-title class="font-semibold text-text-primary outline-accent">
+        {t(locale, 'community.m.confirmTitle')}
+      </h3>
+      <p class="mt-2 max-w-prose leading-relaxed text-text-secondary">
+        {t(locale, 'community.m.confirmSub')}
+      </p>
+      <ErrorBox locale={locale} id="mg-withdraw-error" />
+      <div class="mt-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-6">
+        <button type="button" data-withdraw-confirm class={ghostButton}>
+          <span data-label>{t(locale, 'community.m.confirmYes')}</span>
+        </button>
+        <button type="button" data-withdraw-cancel class={`justify-center ${quietLink}`}>
+          {t(locale, 'community.m.confirmNo')}
+        </button>
+      </div>
+    </div>
+
+    <p
+      data-manage-status
+      role="status"
+      tabindex="-1"
+      class="mt-4 text-text-primary outline-accent"
+    ></p>
+  </div>
+</details>

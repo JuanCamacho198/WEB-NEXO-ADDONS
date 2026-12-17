@@ -1,6 +1,8 @@
 ---
 import CatalogEntry from '@/components/CatalogEntry.astro';
 import CatalogFilters from '@/components/CatalogFilters.astro';
+import CommunityEntryTemplate from '@/components/CommunityEntryTemplate.astro';
+import CommunityStrings from '@/components/CommunityStrings.astro';
 import { pageIntro, pageTitle, quietLink, sectionTitle, solidButton } from '@/components/styles';
 import { ADDONS } from '@/data/addons';
 import { t, type UiLocale } from '@/i18n';
@@ -160,10 +162,10 @@ const control =
     </section>
   )}
 
-  {community.length > 0 ? (
-    <section data-section="working" aria-labelledby="catalog-community" class="mt-12">
-      <h2 id="catalog-community" class={sectionTitle}>
-        {t(locale, 'catalog.groupCommunity')}
+  {community.length > 0 && (
+    <section data-section="working" aria-labelledby="catalog-reviewed" class="mt-12">
+      <h2 id="catalog-reviewed" class={sectionTitle}>
+        {t(locale, 'community.groupReviewed')}
       </h2>
       <ul class="mt-4 grid md:grid-cols-2 md:gap-x-8 lg:gap-x-16">
         {community.map((addon) => (
@@ -171,25 +173,43 @@ const control =
         ))}
       </ul>
     </section>
-  ) : (
-    <section
-      data-community-empty
-      aria-labelledby="catalog-community"
-      class={`border-t border-border-subtle py-8 ${aside}`}
-    >
-      <h2 id="catalog-community" class={sectionTitle}>
-        {t(locale, 'catalog.groupCommunity')}
-      </h2>
-      <div>
-        <p class="max-w-prose leading-relaxed text-text-secondary">
-          {t(locale, 'catalog.communityEmptySub')}
-        </p>
-        <a href={submitHref} class={`mt-1 ${quietLink}`}>
-          {t(locale, 'catalog.submitAddon')}
-        </a>
-      </div>
-    </section>
   )}
+
+  <section
+    data-section="working"
+    data-community-api
+    aria-labelledby="catalog-community"
+    class="mt-12"
+  >
+    <h2 id="catalog-community" class={sectionTitle}>
+      {t(locale, 'catalog.groupCommunity')}
+    </h2>
+    <p class="mt-3 max-w-prose leading-relaxed text-text-secondary">
+      {t(locale, 'community.catalogNote')}
+    </p>
+    <noscript>
+      <p class="mt-2 max-w-prose leading-relaxed text-text-secondary">
+        {t(locale, 'community.catalogNoJs')}
+      </p>
+    </noscript>
+    <div class="mt-2 flex flex-wrap items-center gap-x-6">
+      <p
+        data-community-status
+        hidden
+        role="status"
+        class="min-h-11 max-w-prose rounded-sm py-2 leading-relaxed text-text-secondary outline-accent focus-visible:outline-2 focus-visible:outline-offset-4"
+      >
+        {t(locale, 'community.catalogLoading')}
+      </p>
+      <button type="button" data-community-retry hidden class={`cursor-pointer ${quietLink}`}>
+        {t(locale, 'community.retry')}
+      </button>
+      <a data-community-submit hidden href={submitHref} class={quietLink}>
+        {t(locale, 'catalog.submitAddon')}
+      </a>
+    </div>
+    <ul data-community-list class="mt-2 grid md:grid-cols-2 md:gap-x-8 lg:gap-x-16"></ul>
+  </section>
 
   {planned.length > 0 && (
     <section data-section="planned" aria-labelledby="catalog-planned" class={`mt-14 ${aside}`}>
@@ -208,6 +228,9 @@ const control =
       </ul>
     </section>
   )}
+
+  <CommunityEntryTemplate locale={locale} />
+  <CommunityStrings locale={locale} />
 
   <dialog
     data-drawer
@@ -280,19 +303,27 @@ const control =
   const fill = (template, values) =>
     template.replace(/\{\{(\w+)\}\}/g, (_, key) => String(values[key]));
 
-  const entries = $$('[data-entry]').map((el, index) => ({
-    el,
-    index,
-    list: el.parentElement,
-    working: el.closest('[data-section]').dataset.section === 'working',
-    text: fold(el.dataset.search),
-    name: el.dataset.name,
-    cat: el.dataset.cat,
-    langs: el.dataset.langs.split(','),
-    caps: el.dataset.resources.split(','),
-    updated: el.dataset.updated,
-  }));
-  const working = entries.filter((e) => e.working);
+  // Entries can be added after load (the community list comes from the API).
+  let entries = [];
+  let working = [];
+  function register(elements) {
+    for (const el of elements) {
+      entries.push({
+        el,
+        index: entries.length,
+        list: el.parentElement,
+        working: el.closest('[data-section]').dataset.section === 'working',
+        text: fold(el.dataset.search),
+        name: el.dataset.name,
+        cat: el.dataset.cat,
+        langs: el.dataset.langs.split(','),
+        caps: el.dataset.resources.split(','),
+        updated: el.dataset.updated,
+      });
+    }
+    working = entries.filter((e) => e.working);
+  }
+  register($$('[data-entry]'));
 
   const tests = {
     cat: (e, value) => e.cat === value,
@@ -386,8 +417,8 @@ const control =
   }
 
   let order = 'relevance';
-  function applyOrder() {
-    if (sort.value === order) return;
+  function applyOrder(force = false) {
+    if (sort.value === order && !force) return;
     order = sort.value;
     const compare = {
       relevance: (a, b) => a.index - b.index,
@@ -419,11 +450,11 @@ const control =
     const found = visible.filter((e) => e.working).length;
     const foundPlanned = visible.length - found;
 
+    // The community section keeps its status line (loading, failed, empty) until a filter is applied.
     for (const section of $$('[data-section]')) {
-      section.hidden = !section.querySelector('[data-entry]:not([hidden])');
+      const hasVisible = section.querySelector('[data-entry]:not([hidden])') !== null;
+      section.hidden = !hasVisible && (filtered || !section.hasAttribute('data-community-api'));
     }
-    const communityEmpty = $('[data-community-empty]');
-    if (communityEmpty) communityEmpty.hidden = filtered;
 
     const nothing = filtered && found === 0;
     $('[data-empty]').hidden = !nothing;
@@ -460,6 +491,11 @@ const control =
       if (input.parentElement.hidden) focusFallback();
     });
   }
+  root.addEventListener('catalog:entries', (event) => {
+    register(event.detail);
+    applyOrder(true);
+    apply();
+  });
   search.addEventListener('input', apply);
   sort.addEventListener('change', apply);
 
@@ -532,4 +568,8 @@ const control =
   if ([...sort.options].some((o) => o.value === requestedOrder)) sort.value = requestedOrder;
 
   apply();
+</script>
+<script>
+  import { initCatalogCommunity } from '@/community/catalog-load';
+  initCatalogCommunity();
 </script>

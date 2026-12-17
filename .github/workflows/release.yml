@@ -60,7 +60,8 @@ jobs:
         # Token-gated with a notice-skip: the deploy is additive to the release
         # record (tarball already attached above), so a missing local/fork token
         # must not redden the release. wrangler.jsonc at the repo root carries
-        # the Worker name (`nexo-addons`) and the assets directory (`./dist`).
+        # the Worker name (`nexo-addons`), the assets directory (`./dist`) and the
+        # D1 database; pending migrations are applied before the deploy.
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -69,4 +70,9 @@ jobs:
             echo "::notice::CLOUDFLARE_API_TOKEN is empty — skipping Workers deploy (release + dist tarball still shipped)."
             exit 0
           fi
+          if grep -q '00000000-0000-0000-0000-000000000000' wrangler.jsonc; then
+            echo "::error file=wrangler.jsonc::database_id is still the all-zero placeholder. Run 'wrangler d1 create nexo-addons-community' and paste the real id before releasing."
+            exit 1
+          fi
+          bunx wrangler@4 d1 migrations apply nexo-addons-community --remote --config wrangler.jsonc
           bunx wrangler@4 deploy --config wrangler.jsonc

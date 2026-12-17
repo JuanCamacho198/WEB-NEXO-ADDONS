@@ -1,6 +1,8 @@
+import { communityEs } from '@/i18n/community.es';
 import type { UiKey } from '@/i18n/ui.en';
 
 export const messagesEs: Record<UiKey, string> = {
+  ...communityEs,
   'brand.name': 'NEXO',
   'brand.addons': 'Addons',
   'nav.aria': 'Navegación principal',
@@ -48,7 +50,7 @@ export const messagesEs: Record<UiKey, string> = {
   'catalog.groupBuiltin': 'Incluidos en NEXO',
   'catalog.groupCommunity': 'De la comunidad',
   'catalog.communityEmptySub':
-    'Todavía no hay ninguno. Cuando se publique un addon, aparecerá aquí y se podrá instalar por URL desde la app.',
+    'Todavía no hay ninguno. Publica el tuyo en un minuto: sin cuenta de GitHub y sin esperar a nadie.',
   'catalog.roadmapTitle': 'En preparación',
   'catalog.roadmapSub':
     'Estos addons ya están registrados, pero todavía no se pueden usar en NEXO.',
@@ -136,11 +138,11 @@ export const messagesEs: Record<UiKey, string> = {
   'home.step3Community': 'Los de la comunidad se instalan con su URL desde la sección Addons.',
   'home.publishTitle': 'Publica tu propio addon',
   'home.publishSub':
-    'Un addon es un archivo JSON que describe tu catálogo de libros. Alójalo en una URL con HTTPS y proponlo en GitHub; un mantenedor lo revisa antes de añadirlo al directorio.',
+    'Un addon es un archivo JSON que describe tu catálogo de libros. Alójalo en una URL con HTTPS y pégala aquí: si pasa las comprobaciones automáticas, sale en el catálogo al instante. Sin cuenta de GitHub y sin aprobación.',
   'home.publishExample': 'El manifiesto de {{name}}',
   'submit.title': 'Publicar un addon',
   'submit.subtitle':
-    'Un addon es un archivo JSON que conecta tu catálogo de libros con NEXO. Necesitas un sitio con HTTPS donde alojarlo y una cuenta de GitHub para enviarlo.',
+    'Un addon es un archivo JSON que conecta tu catálogo de libros con NEXO. Necesitas un sitio con HTTPS donde alojarlo. Sin cuenta de GitHub ni aprobación: si pasa las comprobaciones, sale en el catálogo al instante.',
   'submit.skipToForm': 'Ya tengo el archivo en línea: ir al envío',
   'submit.prepareTitle': 'Prepara el manifiesto',
   'submit.prepareSub':
@@ -168,27 +170,22 @@ export const messagesEs: Record<UiKey, string> = {
     'El `Content-Type` es `application/json` o termina en `+json`. Los enlaces raw de GitHub no sirven: llegan como `text/plain`.',
   'submit.checkSizeTitle': 'Hasta 64 KB',
   'submit.checkSizeSub': 'El archivo no supera ese tamaño.',
-  'submit.sendTitle': 'Envíalo a revisión',
+  'submit.sendTitle': 'Publícalo',
   'submit.sendSub':
-    'El envío es un formulario de GitHub, en inglés, que crea un issue con tu propuesta.',
+    'Pega la URL de tu manifiesto y pulsa Comprobar. Si pasa las comprobaciones automáticas, rellenas cuatro datos y se publica.',
   'submit.sendConfirm':
-    'Al final confirmas que eres el autor, o que lo envías con su conocimiento, y que te haces responsable del contenido al que apunta el manifiesto.',
-  'submit.needsTitle': 'Ten a mano lo que pide el formulario',
+    'Aparecerá con la etiqueta «Comunidad · sin revisar». Confirmas que eres el autor, o que tienes su permiso, y que te haces responsable del contenido al que apunta el manifiesto.',
+  'submit.needsTitle': 'Ten a mano estos datos',
   'submit.needUrl': 'La URL del manifiesto.',
-  'submit.needName': 'El nombre del addon y su autor o responsable.',
-  'submit.needDescription': 'Una descripción de una o dos frases, en español y en inglés.',
+  'submit.needName': 'Tu nombre, o el de tu equipo, como autor.',
+  'submit.needDescription':
+    'Una descripción de una o dos frases, en español, en inglés o en los dos.',
   'submit.needCategory': 'La categoría y los idiomas del catálogo.',
   'submit.formCta': 'Abrir el formulario en GitHub',
   'submit.nextTitle': 'Qué pasa después',
-  'submit.nextCheckTitle': 'Validación automática',
+  'submit.nextCheckTitle': 'Sale en el catálogo al instante',
   'submit.nextCheckSub':
-    'Si el manifiesto falla, un comentario en tu issue explica por qué. Corrígelo y avisa ahí mismo para repetir la validación. Si tu servidor no responde, el envío queda en espera, no rechazado.',
-  'submit.nextReviewTitle': 'Revisión de un mantenedor',
-  'submit.nextReviewSub':
-    'Si el manifiesto es válido, se abre un pull request con la ficha de tu addon. Un mantenedor lo revisa y puede aceptarlo o rechazarlo. No hay un plazo garantizado.',
-  'submit.nextListedTitle': 'Publicación en el catálogo',
-  'submit.nextListedSub':
-    'Si se acepta, tu addon aparece en el catálogo con la siguiente actualización del sitio. Cualquiera podrá instalarlo en NEXO con la URL del manifiesto.',
+    'Si el manifiesto y el catálogo del addon pasan las comprobaciones automáticas, se publica en el acto. Nadie lo aprueba antes. Te damos una clave para editarlo o retirarlo cuando quieras.',
   'docs.title': 'Manifiesto de addon v3',
   'docs.subtitle':
     'Un addon es un manifiesto v3: un archivo JSON alojado en una URL HTTPS que declara sus tipos, catálogos y recursos. Aquí están sus campos, lo que deben devolver esos recursos, cómo validarlo y qué significa cada error.',

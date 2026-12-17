@@ -1,0 +1,18 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import CommunityView from '@/components/CommunityView.astro';
+import { t } from '@/i18n';
+
+const locale = 'en' as const;
+---
+
+<BaseLayout
+  title={t(locale, 'community.tagFull')}
+  description={t(locale, 'community.d.noticeSub')}
+  canonicalPath="/en/community"
+  alternateEs="/comunidad"
+  alternateEn="/en/community"
+  noindex
+>
+  <CommunityView locale={locale} />
+</BaseLayout>

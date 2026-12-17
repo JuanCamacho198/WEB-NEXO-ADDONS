@@ -1,0 +1,26 @@
+---
+import { fieldError } from '@/components/styles';
+import { t, type UiLocale } from '@/i18n';
+
+export interface Props {
+  locale: UiLocale;
+  id: string;
+}
+
+const { locale, id } = Astro.props;
+---
+
+<div
+  id={id}
+  data-error-box
+  hidden
+  role="alert"
+  tabindex="-1"
+  class="mt-4 rounded-lg border border-accent-soft/60 px-4 py-3 outline-accent focus-visible:outline-2 focus-visible:outline-offset-2"
+>
+  <p data-error-message class={`${fieldError} mt-0 text-base text-text-primary`}></p>
+  <p data-error-detail hidden class="mt-2 font-mono text-sm wrap-anywhere text-text-muted">
+    <span class="sr-only">{t(locale, 'community.technical')}: </span>
+    <span data-error-detail-text></span>
+  </p>
+</div>

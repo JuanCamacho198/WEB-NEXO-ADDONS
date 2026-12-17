@@ -7,9 +7,32 @@
   // reference already points at the new origin (see astro.config.mjs, which is
   // the single source it is generated from).
   "name": "nexo-addons",
+  "main": "worker/index.ts",
   "compatibility_date": "2025-01-01",
+  // Outbound fetches may only reach public hosts, even through a redirect.
+  "compatibility_flags": ["global_fetch_strictly_public"],
   "assets": {
     "directory": "./dist",
+    "binding": "ASSETS",
     "not_found_handling": "404-page",
+    "run_worker_first": ["/api/*"],
   },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "nexo-addons-community",
+      "database_id": "025ecf28-afb7-4a6b-ba5e-74e2ab54671c",
+      "migrations_dir": "migrations",
+    },
+  ],
+  "ratelimits": [
+    { "name": "CHECK_LIMITER", "namespace_id": "1001", "simple": { "limit": 10, "period": 60 } },
+    { "name": "WRITE_LIMITER", "namespace_id": "1002", "simple": { "limit": 5, "period": 60 } },
+  ],
+  "triggers": { "crons": ["0 * * * *"] },
+  "vars": {
+    // Public Turnstile site key. Empty keeps submissions disabled.
+    "TURNSTILE_SITE_KEY": "0x4AAAAAAG0Y2Y3FQFWlcYt9",
+  },
+  // Secret (never committed): TURNSTILE_SECRET_KEY, set with `wrangler secret put`.
 }

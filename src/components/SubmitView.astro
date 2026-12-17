@@ -1,8 +1,11 @@
 ---
 import DocsText from '@/components/DocsText.astro';
+import CommunityEntryTemplate from '@/components/CommunityEntryTemplate.astro';
+import CommunityStrings from '@/components/CommunityStrings.astro';
+import SubmitForm from '@/components/SubmitForm.astro';
 import SubmitStep from '@/components/SubmitStep.astro';
 import SubmitTemplate from '@/components/SubmitTemplate.astro';
-import { pageIntro, pageTitle, quietLink, sectionTitle, solidButton } from '@/components/styles';
+import { pageIntro, pageTitle, quietLink, sectionTitle } from '@/components/styles';
 import { t, type UiLocale } from '@/i18n';
 
 export interface Props {
@@ -37,8 +40,9 @@ const needs = [
 
 const next = [
   { title: t(locale, 'submit.nextCheckTitle'), sub: t(locale, 'submit.nextCheckSub') },
-  { title: t(locale, 'submit.nextReviewTitle'), sub: t(locale, 'submit.nextReviewSub') },
-  { title: t(locale, 'submit.nextListedTitle'), sub: t(locale, 'submit.nextListedSub') },
+  { title: t(locale, 'submit.nextDailyTitle'), sub: t(locale, 'submit.nextDailySub') },
+  { title: t(locale, 'submit.nextDownTitle'), sub: t(locale, 'submit.nextDownSub') },
+  { title: t(locale, 'submit.nextReportTitle'), sub: t(locale, 'submit.nextReportSub') },
 ];
 
 const body = 'mt-3 max-w-prose leading-relaxed text-pretty text-text-secondary';
@@ -101,17 +105,15 @@ const row = 'border-t border-border-subtle py-4 first:border-t-0 first:pt-0';
     <SubmitStep n={3} id="submit-send" title={t(locale, 'submit.sendTitle')} spine="bg-accent">
       <p class={body}>{t(locale, 'submit.sendSub')}</p>
       <p class={body}>{t(locale, 'submit.sendConfirm')}</p>
-      <Fragment slot="work">
+      <Fragment slot="notes">
         <h3 class="font-semibold text-text-primary">{t(locale, 'submit.needsTitle')}</h3>
-        <ul class="mt-4">
+        <ul class="mt-3">
           {needs.map((need) => (
             <li class={`leading-relaxed text-text-secondary ${row}`}>{need}</li>
           ))}
         </ul>
-        <a href={FORM_URL} class={`mt-4 max-sm:w-full ${solidButton}`}>
-          {t(locale, 'submit.formCta')}
-        </a>
       </Fragment>
+      <SubmitForm slot="work" locale={locale} formUrl={FORM_URL} />
     </SubmitStep>
   </ol>
 
@@ -131,4 +133,6 @@ const row = 'border-t border-border-subtle py-4 first:border-t-0 first:pt-0';
       ))}
     </ol>
   </section>
+  <CommunityEntryTemplate locale={locale} />
+  <CommunityStrings locale={locale} />
 </div>

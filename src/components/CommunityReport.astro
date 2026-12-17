@@ -1,0 +1,109 @@
+---
+import ErrorBox from '@/components/ErrorBox.astro';
+import {
+  fieldControl,
+  fieldError,
+  fieldHint,
+  fieldLabel,
+  quietLink,
+  solidButton,
+} from '@/components/styles';
+import { COMMUNITY_LIMITS } from '@/community/contract';
+import { t, type UiLocale } from '@/i18n';
+
+export interface Props {
+  locale: UiLocale;
+}
+
+const { locale } = Astro.props;
+
+const reasons = ['illegal', 'impersonation', 'malicious', 'broken', 'other'] as const;
+---
+
+<dialog
+  data-report-dialog
+  aria-labelledby="rp-title"
+  class="m-auto max-h-[90dvh] w-[calc(100%-2rem)] max-w-lg overflow-y-auto rounded-xl border border-text-muted/50 bg-surface-1 p-5 text-text-primary scheme-dark backdrop:bg-black/60 sm:p-6"
+>
+  <h2 id="rp-title" class="font-serif text-2xl leading-tight font-bold tracking-tight">
+    {t(locale, 'community.d.reportTitle')}
+  </h2>
+
+  <form data-report-form novalidate class="mt-4">
+    <fieldset aria-describedby="rp-reason-error">
+      <legend class={fieldLabel}>{t(locale, 'community.d.reportReason')}</legend>
+      <div data-reasons class="mt-1">
+        {reasons.map((reason) => (
+          <label class="flex min-h-11 cursor-pointer items-center gap-3">
+            <input
+              type="radio"
+              name="reason"
+              value={reason}
+              class="h-5 w-5 cursor-pointer accent-accent outline-accent focus-visible:outline-2 focus-visible:outline-offset-2"
+            />
+            {t(locale, `community.d.reason.${reason}`)}
+          </label>
+        ))}
+      </div>
+      <p id="rp-reason-error" data-reason-error hidden class={fieldError}></p>
+    </fieldset>
+
+    <div class="mt-5">
+      <label for="rp-note" class={fieldLabel}>
+        {t(locale, 'community.d.noteLabel')}
+      </label>
+      <textarea
+        id="rp-note"
+        data-note
+        rows="3"
+        aria-describedby="rp-note-error rp-note-count"
+        class={`mt-2 resize-y ${fieldControl}`}
+      ></textarea>
+      <div class="mt-1 flex flex-wrap gap-x-4">
+        <p id="rp-note-error" data-note-error hidden class={`${fieldError} mt-0`}></p>
+        <p
+          id="rp-note-count"
+          data-note-count
+          data-max={COMMUNITY_LIMITS.reportNoteChars}
+          data-pattern={t(locale, 'community.counter')}
+          class={`${fieldHint} mt-0 ml-auto data-over:text-accent-soft`}
+        ></p>
+      </div>
+    </div>
+
+    <div class="mt-4">
+      <p data-captcha-status class={fieldHint}></p>
+      <div data-captcha></div>
+      <p
+        data-captcha-error
+        hidden
+        tabindex="-1"
+        class={`${fieldError} outline-accent focus-visible:outline-2 focus-visible:outline-offset-2`}
+      ></p>
+    </div>
+
+    <ErrorBox locale={locale} id="rp-error" />
+
+    <div class="mt-5 flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-6">
+      <button type="submit" data-report-send class={solidButton}>
+        <span data-label>{t(locale, 'community.d.reportSend')}</span>
+      </button>
+      <button type="button" data-report-close class={`justify-center ${quietLink}`}>
+        {t(locale, 'community.close')}
+      </button>
+    </div>
+  </form>
+
+  <div data-report-done hidden>
+    <p
+      tabindex="-1"
+      data-report-thanks
+      class="mt-4 leading-relaxed text-text-primary outline-accent"
+    >
+      {t(locale, 'community.d.reportThanks')}
+    </p>
+    <button type="button" data-report-close class={`mt-4 ${quietLink}`}>
+      {t(locale, 'community.close')}
+    </button>
+  </div>
+</dialog>
